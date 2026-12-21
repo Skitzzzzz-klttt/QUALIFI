@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: qualifi-team
+    runtime: node
+    plan: free
+    branch: main
+    autoDeployTrigger: 'off'
+    buildCommand: npm --prefix client ci --include=dev && npm --prefix client run build:app && npm --prefix server ci --omit=dev
+    startCommand: npm --prefix server run start:team
+    healthCheckPath: /api/ready
+    envVars:
+      - key: NODE_VERSION
+        value: "24.22.1"
+      - key: NODE_ENV
+        value: production
+      - key: MONGODB_URI
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: TEAM_PASSWORD
+        generateValue: true

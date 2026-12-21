@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Qualifi | Application tracker lab</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="lab.js"></script>
+</head>
+<body>
+  <header><div class="wrap bar"><b>qualifi<span>.</span></b> Backend lab 05 <small>Local MongoDB</small></div></header>
+  <main class="wrap">
+    <h1>Application tracker</h1>
+    <p>Log an application you already submitted. This exercise uses fictional jobs and sends nothing to employers.</p>
+    <fieldset id="controls" disabled>
+      <div class="session">
+        <strong id="identity">Preparing practice accounts…</strong>
+        <div class="switch" role="group" aria-label="Practice accounts">
+          <button id="maya">Maya</button><button id="sam">Sam</button>
+        </div>
+        <button id="logout">Sign out</button>
+      </div>
+      <div class="columns">
+        <section>
+          <h2 id="title">Log an application</h2>
+          <form id="editor">
+            <label>Job<select id="listing" required></select></label>
+            <div class="pair">
+              <label>Applied on<input id="date" type="date" required></label>
+              <label>Status<select id="stage"></select></label>
+            </div>
+            <label>Private notes <span>Optional</span>
+              <textarea id="notes" rows="3" maxlength="2000" placeholder="Sent my CV and portfolio"></textarea>
+            </label>
+            <div class="actions">
+              <button type="submit" id="submit">Record application</button>
+              <button type="button" id="cancel" hidden>Cancel</button>
+            </div>
+          </form>
+        </section>
+        <section>
+          <div class="row">
+            <h2 id="heading">My applications</h2>
+            <select id="filter" aria-label="Filter by status"><option value="">All statuses</option></select>
+          </div>
+          <div id="list" aria-live="polite"></div>
+          <button id="refresh">Refresh list</button>
+        </section>
+      </div>
+    </fieldset>
+    <section class="trace">
+      <h2>Inside the request</h2>
+      <p id="hint" role="status">Loading the tracker…</p>
+      <details hidden id="trace"><summary id="request"></summary><pre id="response"></pre></details>
+    </section>
+    <p class="note">Use one tab. Switch accounts to compare records. Reloading starts a fresh practice session.</p>
+  </main>
+</body>
+</html>

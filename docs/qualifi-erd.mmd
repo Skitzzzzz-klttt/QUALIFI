@@ -1,0 +1,137 @@
+erDiagram
+    profiles }o..o{ skills : reports
+    jobs }o..o{ skills : requests
+    courses }o..|{ skills : covers
+    profiles ||..o{ savedJobs : bookmarks
+    jobs ||..o{ savedJobs : savedIn
+    profiles ||..o{ applications : tracks
+    jobs ||..o{ applications : receives
+    profiles ||..o{ learningProgress : records
+    courses ||..o{ learningProgress : trackedIn
+    profiles ||..o{ documents : owns
+    profiles ||..o{ notifications : receives
+    jobs |o..o{ notifications : newJob
+    applications |o..o{ notifications : applicationUpdate
+    learningProgress |o..o{ notifications : milestone
+    profiles {
+        ObjectId _id PK
+        Date createdAt
+        Date updatedAt
+        String authProvider
+        String authSubject
+        String displayName
+        String email
+        String location "optional"
+        String careerGoal "optional"
+        String portfolioUrl "optional"
+        Int experienceMonths "nullable"
+        Object[] skills
+        ObjectId skills_skillId FK "skills"
+        Int skills_level "skills, nullable"
+        Object[] qualifications
+        String qualifications_kind "qualifications"
+        String qualifications_title "qualifications"
+        String qualifications_issuer "qualifications, optional"
+        Date qualifications_awardedAt "qualifications, optional"
+        Date qualifications_expiresAt "qualifications, optional"
+    }
+    skills {
+        ObjectId _id PK
+        Date createdAt
+        Date updatedAt
+        String name
+        String[] aliases
+    }
+    jobs {
+        ObjectId _id PK
+        Date createdAt
+        Date updatedAt
+        String title
+        String company
+        String description
+        String industry
+        String location
+        String workMode "optional"
+        String applicationUrl
+        String status
+        Date publishedAt "optional"
+        Date expiresAt "optional"
+        Object salary "optional"
+        Decimal128 salary_minimum "salary"
+        Decimal128 salary_maximum "salary"
+        String salary_currency "salary"
+        String salary_period "salary"
+        Object[] requirements
+        ObjectId requirements_skillId FK "requirements"
+        Boolean requirements_isMandatory "requirements"
+        Int requirements_minimumLevel "requirements, nullable"
+        Int minimumExperienceMonths "nullable"
+        Object[] formalRequirements
+        String formalRequirements_kind "formalRequirements"
+        String formalRequirements_title "formalRequirements"
+        Boolean formalRequirements_isMandatory "formalRequirements"
+    }
+    courses {
+        ObjectId _id PK
+        Date createdAt
+        Date updatedAt
+        String title
+        String provider
+        String url
+        String resourceType
+        Date lastCheckedAt
+        Boolean isActive
+        Object[] coverage
+        ObjectId coverage_skillId FK "coverage"
+        String coverage_explanation "coverage"
+    }
+    savedJobs {
+        ObjectId _id PK
+        Date createdAt
+        Date updatedAt
+        ObjectId profileId FK
+        ObjectId jobId FK
+    }
+    applications {
+        ObjectId _id PK
+        Date createdAt
+        Date updatedAt
+        ObjectId profileId FK
+        ObjectId jobId FK
+        String status
+        Date appliedAt
+        String source
+        String notes "optional"
+    }
+    learningProgress {
+        ObjectId _id PK
+        Date createdAt
+        Date updatedAt
+        ObjectId profileId FK
+        ObjectId courseId FK
+        String status
+        Date startedAt "optional"
+        Date completedAt "optional"
+    }
+    documents {
+        ObjectId _id PK
+        Date createdAt
+        Date updatedAt
+        ObjectId profileId FK
+        String kind
+        String originalName
+        String storageKey
+        String mimeType
+        Int sizeBytes
+    }
+    notifications {
+        ObjectId _id PK
+        Date createdAt
+        Date updatedAt
+        ObjectId profileId FK
+        String eventKey
+        String type
+        ObjectId targetId FK "one target by type"
+        String message
+        Date readAt "nullable"
+    }

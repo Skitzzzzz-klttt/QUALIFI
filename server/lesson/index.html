@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Qualifi | Authentication lab</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="lesson.js" defer></script>
+</head>
+<body>
+  <header><strong>qualifi<span>.</span></strong><span>Backend lab</span><span id="session">Starting…</span></header>
+  <main>
+    <div class="line"><span id="step"></span><span id="phase"></span></div>
+    <progress id="progress" aria-label="Exercise progress"></progress>
+    <h1 id="title"></h1>
+    <p id="task"></p>
+    <div class="grid">
+      <section>
+        <h2>Predict the response</h2>
+        <div id="choices"></div>
+        <button id="run" disabled>Send request →</button>
+      </section>
+      <section class="console">
+        <h2>Browser → Express</h2>
+        <pre id="request"></pre>
+        <h2>Express → Browser</h2>
+        <pre id="response" aria-live="polite"></pre>
+      </section>
+    </div>
+    <section id="review" hidden aria-live="polite">
+      <h2 id="result"></h2>
+      <p id="explanation"></p>
+      <pre id="code"></pre>
+      <button id="next">Next exercise →</button>
+    </section>
+    <footer>Local practice only. Each run uses two fictional accounts, generated passwords and the real Express routes. Nothing goes to Atlas.</footer>
+  </main>
+</body>
+</html>

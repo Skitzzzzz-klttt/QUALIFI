@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Qualifi | Saved jobs lab</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="lab.js"></script>
+</head>
+<body>
+  <header><div class="wrap bar"><b>qualifi<span>.</span></b> Backend lab 04 <small>Local MongoDB</small></div></header>
+  <main class="wrap">
+    <h1>Saved jobs</h1>
+    <p>Save a job as Maya, switch to Sam, then switch back. Which bookmarks follow you?</p>
+    <fieldset id="controls" disabled>
+      <div class="session">
+        <strong id="identity">Preparing practice accounts…</strong>
+        <div class="switch" role="group" aria-label="Practice accounts">
+          <button id="maya">Maya</button><button id="sam">Sam</button>
+        </div>
+        <button id="logout">Sign out</button>
+      </div>
+      <div class="columns">
+        <section>
+          <h2>Find jobs</h2>
+          <form id="search">
+            <input type="search" id="keyword" aria-label="Search jobs" maxlength="100" placeholder="Job title, company or skill">
+            <button>Search</button>
+          </form>
+          <div id="jobs"></div>
+        </section>
+        <section>
+          <div class="row"><h2 id="heading">My bookmarks</h2><button id="reload">Check saved jobs</button></div>
+          <div id="saved" aria-live="polite"></div>
+        </section>
+      </div>
+    </fieldset>
+    <section class="trace">
+      <h2>Inside the request</h2>
+      <p id="explanation" role="status">Loading job listings…</p>
+      <details id="trace" hidden><summary id="request"></summary><pre id="response"></pre></details>
+    </section>
+    <p class="note">Use one tab. Sign out and back in to keep your bookmarks. Reloading creates a fresh pair of practice accounts.</p>
+  </main>
+</body>
+</html>

@@ -1,0 +1,176 @@
+[
+  {
+    "_id": {
+      "$oid": "400000000000000000000001"
+    },
+    "title": "JavaScript Forms Lab",
+    "provider": "Sample Learning Lab",
+    "url": "https://example.org/courses/1",
+    "resourceType": "tutorial",
+    "lastCheckedAt": {
+      "$date": "2026-12-02T09:00:00.000Z"
+    },
+    "isActive": true,
+    "coverage": [
+      {
+        "skillId": {
+          "$oid": "200000000000000000000003"
+        },
+        "explanation": "Use event listeners to validate form inputs and show useful errors."
+      }
+    ],
+    "createdAt": {
+      "$date": "2026-12-02T09:00:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2026-12-02T09:00:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "400000000000000000000002"
+    },
+    "title": "React Components",
+    "provider": "Sample Learning Lab",
+    "url": "https://example.org/courses/2",
+    "resourceType": "course",
+    "lastCheckedAt": {
+      "$date": "2026-12-02T09:00:00.000Z"
+    },
+    "isActive": true,
+    "coverage": [
+      {
+        "skillId": {
+          "$oid": "200000000000000000000004"
+        },
+        "explanation": "Build reusable components with props and state."
+      }
+    ],
+    "createdAt": {
+      "$date": "2026-12-02T09:00:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2026-12-02T09:00:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "400000000000000000000003"
+    },
+    "title": "Web Layout Basics",
+    "provider": "Sample Learning Lab",
+    "url": "https://example.org/courses/3",
+    "resourceType": "course",
+    "lastCheckedAt": {
+      "$date": "2026-12-02T09:00:00.000Z"
+    },
+    "isActive": true,
+    "coverage": [
+      {
+        "skillId": {
+          "$oid": "200000000000000000000001"
+        },
+        "explanation": "Structure a page with semantic HTML."
+      },
+      {
+        "skillId": {
+          "$oid": "200000000000000000000002"
+        },
+        "explanation": "Adapt layouts with CSS grid."
+      }
+    ],
+    "createdAt": {
+      "$date": "2026-12-02T09:00:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2026-12-02T09:00:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "400000000000000000000004"
+    },
+    "title": "Accessible Prototypes",
+    "provider": "Sample Learning Lab",
+    "url": "https://example.org/courses/4",
+    "resourceType": "guide",
+    "lastCheckedAt": {
+      "$date": "2026-12-02T09:00:00.000Z"
+    },
+    "isActive": true,
+    "coverage": [
+      {
+        "skillId": {
+          "$oid": "200000000000000000000006"
+        },
+        "explanation": "Create a clickable Figma prototype."
+      },
+      {
+        "skillId": {
+          "$oid": "200000000000000000000007"
+        },
+        "explanation": "Check focus order and keyboard navigation."
+      }
+    ],
+    "createdAt": {
+      "$date": "2026-12-02T09:00:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2026-12-02T09:00:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "400000000000000000000005"
+    },
+    "title": "TypeScript Basics",
+    "provider": "Sample Learning Lab",
+    "url": "https://example.org/courses/5",
+    "resourceType": "tutorial",
+    "lastCheckedAt": {
+      "$date": "2026-12-02T09:00:00.000Z"
+    },
+    "isActive": true,
+    "coverage": [
+      {
+        "skillId": {
+          "$oid": "200000000000000000000008"
+        },
+        "explanation": "Define types for component inputs."
+      }
+    ],
+    "createdAt": {
+      "$date": "2026-12-02T09:00:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2026-12-02T09:00:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "400000000000000000000006"
+    },
+    "title": "Git Basics",
+    "provider": "Sample Learning Lab",
+    "url": "https://example.org/courses/6",
+    "resourceType": "guide",
+    "lastCheckedAt": {
+      "$date": "2026-12-02T09:00:00.000Z"
+    },
+    "isActive": true,
+    "coverage": [
+      {
+        "skillId": {
+          "$oid": "200000000000000000000005"
+        },
+        "explanation": "Commit changes and review a branch."
+      }
+    ],
+    "createdAt": {
+      "$date": "2026-12-02T09:00:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2026-12-02T09:00:00.000Z"
+    }
+  }
+]

@@ -1,0 +1,273 @@
+[
+  {
+    "_id": {
+      "$oid": "300000000000000000000001"
+    },
+    "title": "Junior Frontend Developer",
+    "company": "Cedar Demo Studio",
+    "description": "Build responsive forms and interactive pages.",
+    "industry": "Digital services",
+    "location": "Dubai",
+    "workMode": "hybrid",
+    "applicationUrl": "https://example.org/jobs/1",
+    "status": "published",
+    "publishedAt": {
+      "$date": "2026-12-03T09:00:00.000Z"
+    },
+    "salary": {
+      "minimum": {
+        "$numberDecimal": "6000.00"
+      },
+      "maximum": {
+        "$numberDecimal": "7500.00"
+      },
+      "currency": "AED",
+      "period": "month"
+    },
+    "requirements": [
+      {
+        "skillId": {
+          "$oid": "200000000000000000000001"
+        },
+        "isMandatory": true,
+        "minimumLevel": 1
+      },
+      {
+        "skillId": {
+          "$oid": "200000000000000000000002"
+        },
+        "isMandatory": true,
+        "minimumLevel": 1
+      },
+      {
+        "skillId": {
+          "$oid": "200000000000000000000003"
+        },
+        "isMandatory": true,
+        "minimumLevel": 2
+      },
+      {
+        "skillId": {
+          "$oid": "200000000000000000000004"
+        },
+        "isMandatory": false,
+        "minimumLevel": 1
+      }
+    ],
+    "minimumExperienceMonths": 12,
+    "formalRequirements": [],
+    "createdAt": {
+      "$date": "2026-12-03T09:00:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2026-12-03T09:00:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "300000000000000000000002"
+    },
+    "title": "UI Engineer",
+    "company": "Orbit Sample Labs",
+    "description": "Build accessible components with React and TypeScript.",
+    "industry": "Digital services",
+    "location": "Dubai",
+    "workMode": "remote",
+    "applicationUrl": "https://example.org/jobs/2",
+    "status": "published",
+    "publishedAt": {
+      "$date": "2026-12-03T09:00:00.000Z"
+    },
+    "salary": {
+      "minimum": {
+        "$numberDecimal": "9000.00"
+      },
+      "maximum": {
+        "$numberDecimal": "10500.00"
+      },
+      "currency": "AED",
+      "period": "month"
+    },
+    "requirements": [
+      {
+        "skillId": {
+          "$oid": "200000000000000000000003"
+        },
+        "isMandatory": true,
+        "minimumLevel": 2
+      },
+      {
+        "skillId": {
+          "$oid": "200000000000000000000004"
+        },
+        "isMandatory": true,
+        "minimumLevel": 2
+      },
+      {
+        "skillId": {
+          "$oid": "200000000000000000000008"
+        },
+        "isMandatory": true,
+        "minimumLevel": 1
+      },
+      {
+        "skillId": {
+          "$oid": "200000000000000000000007"
+        },
+        "isMandatory": false,
+        "minimumLevel": 1
+      }
+    ],
+    "minimumExperienceMonths": 12,
+    "formalRequirements": [
+      {
+        "kind": "degree",
+        "title": "BSc Computing",
+        "isMandatory": false
+      }
+    ],
+    "createdAt": {
+      "$date": "2026-12-03T09:00:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2026-12-03T09:00:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "300000000000000000000003"
+    },
+    "title": "Product Design Intern",
+    "company": "Pixel Demo Works",
+    "description": "Prototype mobile layouts and check keyboard accessibility.",
+    "industry": "Digital services",
+    "location": "Dubai",
+    "workMode": "onsite",
+    "applicationUrl": "https://example.org/jobs/3",
+    "status": "published",
+    "publishedAt": {
+      "$date": "2026-12-03T09:00:00.000Z"
+    },
+    "requirements": [
+      {
+        "skillId": {
+          "$oid": "200000000000000000000006"
+        },
+        "isMandatory": true,
+        "minimumLevel": 2
+      },
+      {
+        "skillId": {
+          "$oid": "200000000000000000000007"
+        },
+        "isMandatory": true,
+        "minimumLevel": 1
+      },
+      {
+        "skillId": {
+          "$oid": "200000000000000000000002"
+        },
+        "isMandatory": false,
+        "minimumLevel": null
+      }
+    ],
+    "minimumExperienceMonths": null,
+    "formalRequirements": [],
+    "createdAt": {
+      "$date": "2026-12-03T09:00:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2026-12-03T09:00:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "300000000000000000000004"
+    },
+    "title": "Web Content Assistant",
+    "company": "Cedar Demo Studio",
+    "description": "Update landing pages using semantic HTML and CSS.",
+    "industry": "Digital services",
+    "location": "Dubai",
+    "workMode": "hybrid",
+    "applicationUrl": "https://example.org/jobs/4",
+    "status": "published",
+    "publishedAt": {
+      "$date": "2026-12-03T09:00:00.000Z"
+    },
+    "salary": {
+      "minimum": {
+        "$numberDecimal": "4500.00"
+      },
+      "maximum": {
+        "$numberDecimal": "6000.00"
+      },
+      "currency": "AED",
+      "period": "month"
+    },
+    "requirements": [
+      {
+        "skillId": {
+          "$oid": "200000000000000000000001"
+        },
+        "isMandatory": true,
+        "minimumLevel": null
+      },
+      {
+        "skillId": {
+          "$oid": "200000000000000000000002"
+        },
+        "isMandatory": true,
+        "minimumLevel": 1
+      },
+      {
+        "skillId": {
+          "$oid": "200000000000000000000005"
+        },
+        "isMandatory": false,
+        "minimumLevel": null
+      }
+    ],
+    "minimumExperienceMonths": 0,
+    "formalRequirements": [],
+    "createdAt": {
+      "$date": "2026-12-03T09:00:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2026-12-03T09:00:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "300000000000000000000005"
+    },
+    "title": "Digital Studio Trainee",
+    "company": "Pixel Demo Works",
+    "description": "Explore design workflows in a supervised placement.",
+    "industry": "Digital services",
+    "location": "Dubai",
+    "workMode": "onsite",
+    "applicationUrl": "https://example.org/jobs/5",
+    "status": "published",
+    "publishedAt": {
+      "$date": "2026-12-03T09:00:00.000Z"
+    },
+    "requirements": [
+      {
+        "skillId": {
+          "$oid": "200000000000000000000006"
+        },
+        "isMandatory": false,
+        "minimumLevel": null
+      }
+    ],
+    "minimumExperienceMonths": null,
+    "formalRequirements": [],
+    "createdAt": {
+      "$date": "2026-12-03T09:00:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2026-12-03T09:00:00.000Z"
+    }
+  }
+]

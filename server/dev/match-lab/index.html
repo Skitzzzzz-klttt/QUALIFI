@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Qualifi | Skill gap lab</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="lab.js"></script>
+</head>
+<body>
+  <header><div class="wrap bar"><b>qualifi<span>.</span></b> Backend lab 06 <small>Local MongoDB</small></div></header>
+  <main class="wrap">
+    <h1>Skill gap explorer</h1>
+    <p>Change Maya’s practice profile to see how each job compares. Your changes stay in this temporary database.</p>
+    <fieldset disabled id="controls">
+      <div class="toolbar">
+        <label>Job listing<select id="job" aria-label="Job listing"></select></label>
+        <label>Experience in months<input type="number" id="months" min="0" step="1" placeholder="Unknown"></label>
+        <button id="reset">Reset example</button>
+      </div>
+      <div class="layout">
+        <section class="skills">
+          <h2>Required skills</h2>
+          <p>Choose Maya’s level for each skill. Only this group counts toward coverage.</p>
+          <div id="required"></div>
+          <h2>Preferred skills</h2>
+          <div id="preferred"></div>
+        </section>
+        <div class="right">
+          <section class="score" aria-live="polite">
+            <h2>Confirmed skill coverage</h2>
+            <div class="metric">
+              <div class="ring">
+                <svg viewBox="0 0 112 112" aria-hidden="true">
+                  <circle cx="56" cy="56" r="49"></circle>
+                  <circle id="arc" cx="56" cy="56" r="49" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 56 56)"></circle>
+                </svg>
+                <strong id="percent">…</strong>
+              </div>
+              <div><b id="fraction">Loading the example…</b><p id="formula"></p></div>
+            </div>
+            <p id="guidance"></p>
+          </section>
+          <section class="review">
+            <h2>Outside the score</h2>
+            <h3>Experience</h3>
+            <p id="experience"></p>
+            <h3>Formal qualifications</h3>
+            <p id="formal"></p>
+          </section>
+        </div>
+      </div>
+    </fieldset>
+    <p role="alert" id="error"></p>
+    <section class="trace">
+      <h2>Inside the request</h2>
+      <p id="change" role="status">Setting up Maya’s profile…</p>
+      <details id="trace" hidden><summary id="url"></summary><pre id="output"></pre></details>
+    </section>
+    <p class="note">Coverage describes the skills listed on a profile. It does not estimate hiring chances. Reload to start a fresh practice account.</p>
+  </main>
+</body>
+</html>

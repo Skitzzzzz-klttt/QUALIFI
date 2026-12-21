@@ -1,0 +1,174 @@
+[
+  {
+    "_id": {
+      "$oid": "100000000000000000000001"
+    },
+    "authProvider": "mock",
+    "authSubject": "sample-1",
+    "displayName": "Maya Chen",
+    "email": "student1@example.org",
+    "location": "Dubai",
+    "careerGoal": "Frontend Developer",
+    "portfolioUrl": "https://example.org/portfolio/maya",
+    "experienceMonths": 6,
+    "skills": [
+      {
+        "skillId": {
+          "$oid": "200000000000000000000001"
+        },
+        "level": 2
+      },
+      {
+        "skillId": {
+          "$oid": "200000000000000000000002"
+        },
+        "level": 2
+      },
+      {
+        "skillId": {
+          "$oid": "200000000000000000000003"
+        },
+        "level": 1
+      }
+    ],
+    "qualifications": [
+      {
+        "kind": "certification",
+        "title": "Web Foundations",
+        "issuer": "Sample Learning Lab",
+        "awardedAt": {
+          "$date": "2026-10-01T00:00:00.000Z"
+        }
+      }
+    ],
+    "createdAt": {
+      "$date": "2026-12-02T09:00:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2026-12-02T09:00:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "100000000000000000000002"
+    },
+    "authProvider": "mock",
+    "authSubject": "sample-2",
+    "displayName": "Sam Rivera",
+    "email": "student2@example.org",
+    "location": "Dubai",
+    "careerGoal": "UI Engineer",
+    "experienceMonths": 18,
+    "skills": [
+      {
+        "skillId": {
+          "$oid": "200000000000000000000001"
+        },
+        "level": 3
+      },
+      {
+        "skillId": {
+          "$oid": "200000000000000000000002"
+        },
+        "level": 3
+      },
+      {
+        "skillId": {
+          "$oid": "200000000000000000000003"
+        },
+        "level": 2
+      },
+      {
+        "skillId": {
+          "$oid": "200000000000000000000004"
+        },
+        "level": 2
+      },
+      {
+        "skillId": {
+          "$oid": "200000000000000000000005"
+        },
+        "level": 2
+      },
+      {
+        "skillId": {
+          "$oid": "200000000000000000000006"
+        },
+        "level": 1
+      },
+      {
+        "skillId": {
+          "$oid": "200000000000000000000007"
+        },
+        "level": 2
+      },
+      {
+        "skillId": {
+          "$oid": "200000000000000000000008"
+        },
+        "level": null
+      }
+    ],
+    "qualifications": [
+      {
+        "kind": "degree",
+        "title": "BSc Computing",
+        "issuer": "Demo College",
+        "awardedAt": {
+          "$date": "2025-06-01T00:00:00.000Z"
+        }
+      }
+    ],
+    "createdAt": {
+      "$date": "2026-12-02T09:00:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2026-12-02T09:00:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "100000000000000000000003"
+    },
+    "authProvider": "mock",
+    "authSubject": "sample-3",
+    "displayName": "Noor Aziz",
+    "email": "student3@example.org",
+    "location": "Dubai",
+    "careerGoal": "Product Designer",
+    "experienceMonths": null,
+    "skills": [
+      {
+        "skillId": {
+          "$oid": "200000000000000000000001"
+        },
+        "level": 1
+      },
+      {
+        "skillId": {
+          "$oid": "200000000000000000000002"
+        },
+        "level": 1
+      },
+      {
+        "skillId": {
+          "$oid": "200000000000000000000006"
+        },
+        "level": 3
+      },
+      {
+        "skillId": {
+          "$oid": "200000000000000000000007"
+        },
+        "level": null
+      }
+    ],
+    "qualifications": [],
+    "createdAt": {
+      "$date": "2026-12-02T09:00:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2026-12-02T09:00:00.000Z"
+    }
+  }
+]

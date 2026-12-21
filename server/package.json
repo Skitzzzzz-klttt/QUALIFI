@@ -1,0 +1,39 @@
+{
+  "name": "qualifi-server",
+  "private": true,
+  "scripts": {
+    "app:local": "npm --prefix ../client run build:app && node dev/app-local.mjs",
+    "start": "node --env-file-if-exists=.env server.mjs",
+    "start:team": "node server.mjs --team",
+    "dev": "node --watch --env-file-if-exists=.env server.mjs",
+    "lesson": "node lesson.mjs",
+    "profile:lab": "node dev/profile-lab.mjs",
+    "jobs:lab": "node dev/jobs-lab.mjs",
+    "saved:lab": "node dev/saved-lab.mjs",
+    "applications:lab": "node dev/applications-lab.mjs",
+    "match:lab": "node dev/match-lab.mjs",
+    "courses:lab": "npm --prefix ../client run build && node dev/courses-lab.mjs",
+    "learning:lab": "npm --prefix ../client run build -- --outDir dist-learning && node dev/learning-lab.mjs",
+    "documents:lab": "npm --prefix ../client run build -- --mode documents --outDir dist-documents && node dev/documents-lab.mjs",
+    "notifications:lab": "npm --prefix ../client run build -- --mode notifications --outDir dist-notifications && node dev/notifications-lab.mjs",
+    "test:integration": "node --test integration/*.mjs",
+    "test": "node seeds/atlas.mjs --check && node --test",
+    "seed": "node --env-file=.env seeds/atlas.mjs"
+  },
+  "dependencies": {
+    "connect-mongo": "6.0.0",
+    "cors": "2.8.6",
+    "decimal.js": "10.6.0",
+    "express": "5.3.0",
+    "express-rate-limit": "8.7.6",
+    "express-session": "1.19.0",
+    "helmet": "9.0.0",
+    "mongodb": "7.10.1",
+    "mongoose": "9.13.6",
+    "multer": "2.5.0",
+    "pdf-lib": "1.17.1"
+  },
+  "devDependencies": {
+    "mongodb-memory-server-core": "12.1.0"
+  }
+}

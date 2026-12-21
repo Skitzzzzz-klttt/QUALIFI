@@ -1,0 +1,78 @@
+[
+  {
+    "_id": {
+      "$oid": "800000000000000000000001"
+    },
+    "profileId": {
+      "$oid": "100000000000000000000001"
+    },
+    "kind": "resume",
+    "originalName": "resume.pdf",
+    "storageKey": "samples/student-1/resume.pdf",
+    "mimeType": "application/pdf",
+    "sizeBytes": 83234,
+    "createdAt": {
+      "$date": "2026-12-04T09:00:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2026-12-04T09:00:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "800000000000000000000002"
+    },
+    "profileId": {
+      "$oid": "100000000000000000000001"
+    },
+    "kind": "certificate",
+    "originalName": "certificate.pdf",
+    "storageKey": "samples/student-1/certificate.pdf",
+    "mimeType": "application/pdf",
+    "sizeBytes": 83234,
+    "createdAt": {
+      "$date": "2026-12-04T09:00:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2026-12-04T09:00:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "800000000000000000000003"
+    },
+    "profileId": {
+      "$oid": "100000000000000000000002"
+    },
+    "kind": "resume",
+    "originalName": "resume.pdf",
+    "storageKey": "samples/student-2/resume.pdf",
+    "mimeType": "application/pdf",
+    "sizeBytes": 84468,
+    "createdAt": {
+      "$date": "2026-12-04T09:00:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2026-12-04T09:00:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "800000000000000000000004"
+    },
+    "profileId": {
+      "$oid": "100000000000000000000003"
+    },
+    "kind": "portfolio",
+    "originalName": "portfolio.pdf",
+    "storageKey": "samples/student-3/portfolio.pdf",
+    "mimeType": "application/pdf",
+    "sizeBytes": 85702,
+    "createdAt": {
+      "$date": "2026-12-04T09:00:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2026-12-04T09:00:00.000Z"
+    }
+  }
+]

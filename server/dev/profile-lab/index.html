@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Qualifi | Profile and skills lab</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="lab.js"></script>
+</head>
+<body>
+  <header><b>qualifi<span>.</span></b> <span>Backend lab 02</span><small id="status">Starting…</small></header>
+  <main>
+    <h1>Build your skills profile</h1>
+    <p>Try a request on the left and inspect what Express sends back. Each run uses a fictional applicant and a temporary MongoDB database.</p>
+    <div class="layout">
+      <section>
+        <fieldset disabled id="controls">
+          <legend>01 &nbsp; Edit your profile</legend>
+          <label for="goal">Career goal</label>
+          <input id="goal" value="Frontend Developer" maxlength="120">
+          <div class="buttons">
+            <button id="save">Save goal</button><button id="refresh">Read profile</button>
+          </div>
+          <h2>02 &nbsp; Choose a skill</h2>
+          <label for="query">Search by name or alias</label>
+          <form id="search"><input id="query" placeholder="Try JS"><button>Search</button></form>
+          <label for="skill">Matching skills</label>
+          <select id="skill"></select>
+          <label for="level">Proficiency</label>
+          <select id="level">
+            <option value="1">1 · Beginner</option>
+            <option value="2">2 · Intermediate</option>
+            <option value="3">3 · Advanced</option>
+            <option value="">Undisclosed</option>
+          </select>
+          <div class="buttons">
+            <button id="add">Add skill</button><button id="edit">Change level</button><button id="remove">Remove</button>
+          </div>
+        </fieldset>
+      </section>
+      <aside>
+        <section class="console">
+          <h2>Request</h2><pre id="request"></pre>
+          <h2>Response</h2><pre id="response"></pre>
+        </section>
+        <section class="note" aria-live="polite">
+          <h2>What happened?</h2><p id="explain">Creating a temporary practice account…</p>
+        </section>
+      </aside>
+    </div>
+    <p class="exercise"><b>Challenge</b> &nbsp; Add JavaScript twice. Predict the second response. Then change its level to 2, read your profile and remove it. Search for JS again. Why is it still in the catalogue?</p>
+  </main>
+</body>
+</html>

@@ -1,0 +1,33 @@
+* { box-sizing:border-box }
+body { margin:0; background:#f5f6ed; color:#162f2a; font:16px/1.5 system-ui,sans-serif }
+header { display:flex; align-items:center; gap:20px; padding:12px 5%; border-bottom:1px solid #cbd4cb; font-size:14px }
+header b { font-size:28px; letter-spacing:-1.5px }
+header b span { color:#008362 }
+small { margin-left:auto; padding:6px 14px; border-radius:24px; background:#d5efde; font-size:13px }
+main { width:min(980px,92%); margin:28px auto }
+h1 { font-size:clamp(32px,5vw,48px); line-height:1.1; letter-spacing:-.045em; margin:0 }
+p { max-width:76ch; margin:10px 0 22px }
+.layout { display:grid; grid-template-columns:1fr 1.15fr; gap:18px; align-items:start }
+section { background:white; border-radius:16px; padding:24px; min-width:0 }
+fieldset { padding:0; margin:0; border:none; min-width:0 }
+h2,legend { margin:0; font: bold 14px/1.4 ui-monospace,monospace; text-transform:uppercase; letter-spacing:1px }
+fieldset h2 { margin-top:24px; border-top:1px solid #cbd4cb; padding-top:22px }
+label { display:block; margin:12px 0 5px; font-size:14px }
+.buttons, form { display:flex; gap:8px; flex-wrap:wrap }
+.buttons { margin-top:12px }
+button,input,select { background:white; color:inherit; padding:10px 12px; border:1px solid #afc2b9; font:inherit; border-radius:8px }
+button { cursor:pointer; font-size:14px; font-weight:600 }
+button:hover { border-color:#006951 }
+button:disabled { opacity:.55; cursor:default }
+.buttons button:first-child { background:#006951; color:white }
+input,select { width:100%; min-width:0 }
+form input { flex:1 }
+aside { min-width:0 }
+.console { background:#102e29; color:#edf6ee }
+.console h2 { color:#a2ebbe }
+pre { white-space:pre-wrap; overflow-wrap:anywhere; font:14px/1.5 Consolas,monospace; margin:8px 0 20px; max-height:290px; overflow:auto }
+#response { min-height:135px; margin-bottom:0 }
+.note { background:#d5efde; margin-top:14px }
+.note p { margin-bottom:0 }
+.exercise { margin:20px 0; max-width:100% }
+@media(max-width:760px){.layout { grid-template-columns:1fr } header { gap:10px } section { padding:16px } }

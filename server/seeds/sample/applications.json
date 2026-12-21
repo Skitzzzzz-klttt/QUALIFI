@@ -1,0 +1,71 @@
+[
+  {
+    "_id": {
+      "$oid": "600000000000000000000001"
+    },
+    "profileId": {
+      "$oid": "100000000000000000000001"
+    },
+    "jobId": {
+      "$oid": "300000000000000000000004"
+    },
+    "status": "underReview",
+    "appliedAt": {
+      "$date": "2026-12-05T09:00:00.000Z"
+    },
+    "source": "manual",
+    "notes": "Submitted via the company website.",
+    "createdAt": {
+      "$date": "2026-12-05T09:00:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2026-12-08T09:00:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "600000000000000000000002"
+    },
+    "profileId": {
+      "$oid": "100000000000000000000002"
+    },
+    "jobId": {
+      "$oid": "300000000000000000000001"
+    },
+    "status": "interview",
+    "appliedAt": {
+      "$date": "2026-12-05T09:00:00.000Z"
+    },
+    "source": "manual",
+    "notes": "Submitted via the company website.",
+    "createdAt": {
+      "$date": "2026-12-05T09:00:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2026-12-08T09:00:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "600000000000000000000003"
+    },
+    "profileId": {
+      "$oid": "100000000000000000000003"
+    },
+    "jobId": {
+      "$oid": "300000000000000000000003"
+    },
+    "status": "applied",
+    "appliedAt": {
+      "$date": "2026-12-05T09:00:00.000Z"
+    },
+    "source": "manual",
+    "notes": "Submitted via the company website.",
+    "createdAt": {
+      "$date": "2026-12-05T09:00:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2026-12-08T09:00:00.000Z"
+    }
+  }
+]

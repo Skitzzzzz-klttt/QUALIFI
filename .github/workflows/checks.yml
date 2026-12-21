@@ -1,0 +1,22 @@
+name: Qualifi checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24.22.1'
+      - run: npm --prefix client ci
+      - run: npm --prefix server ci
+      - run: npm --prefix client run build:app
+      - run: npm --prefix server test
+      - run: npm --prefix server run test:integration
+        env:
+          CHECK_TEAM_BUILD: '1'
