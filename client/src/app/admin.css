@@ -1,0 +1,78 @@
+.admin { --edge:#ded4ce; --ink:#57212e; color:#322c2d; min-height:100vh; overflow-wrap:anywhere }
+.admin .admin-wrap { width:min(1100px,92%); margin:0 auto }
+.admin .viewer-login { max-width:440px; margin:6vh auto 0; padding:clamp(20px,4vw,34px) }
+.viewer-login h1 { font-size:25px; margin-bottom:8px }
+.viewer-login form { margin-top:24px; display:grid; gap:12px }
+.viewer-login input { margin-top:6px }
+.viewer-login form p { font-size:13px; color:var(--muted) }
+.viewer-login form [role=alert] { color:#a21531 }
+.admin header { padding:0; background:var(--wine); color:white }
+.admin-bar,.admin-bar a,.admin-title,.admin-title span,.admin-tools,.admin-search,.admin-bottom,.admin button,.admin td div { display:flex; align-items:center; gap:10px }
+.admin-bar { gap:26px }
+.admin-bar a,.admin-bar button { color:white; background:none; border:0; text-decoration:none; font-size:14px; padding:6px 0 }
+.admin-bar a:hover,.admin-bar button:hover { text-decoration:underline }
+.admin-bar a.admin-logo { margin-right:auto; font-size:26px; font-weight:700; letter-spacing:.03em }
+.admin main { padding:40px 0 60px }
+.admin-title { justify-content:space-between; flex-wrap:wrap; margin-bottom:26px }
+.admin-title h1 { color:var(--ink) }
+.admin-title span { padding:6px 12px; background:#f4e2df; color:var(--ink); border-radius:20px; font-weight:500; font-size:13px }
+.admin-periods { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px }
+.admin-periods button { background:white; border:1px solid var(--edge); border-radius:10px; padding:18px 22px; color:var(--ink); font-size:14px; text-align:left }
+.admin-periods button:hover { border-color:var(--wine) }
+.admin-periods svg { flex-shrink:0 }
+.admin-periods strong { font-size:30px; line-height:1.25; font-weight:600; margin-left:auto }
+.admin-periods button[aria-pressed=true] { color:white; background:var(--wine); border-color:var(--wine) }
+.admin section { border:1px solid var(--edge); border-radius:10px; margin-top:22px }
+.admin .admin-list { padding:0; overflow:hidden }
+.admin-tools,.admin-bottom { padding:20px 24px }
+.admin-search { flex:1; min-width:0; border-radius:6px; padding:0 12px; border:1px solid #b8aba4; color:var(--muted); max-width:460px; margin-right:auto }
+.admin-search input { min-width:0; flex:1; padding:0; height:42px; color:inherit; font:inherit; border:0; outline:none }
+.admin-search:focus-within { outline:2px solid var(--wine) }
+.admin-search svg { flex-shrink:0 }
+.admin .admin-search button { border:none; padding:4px }
+.admin select,.admin-list button { min-height:42px; gap:6px; border-radius:6px; padding:8px 13px }
+.admin button:disabled { opacity:.45; cursor:default }
+.admin table { table-layout:fixed; width:100%; border-collapse:collapse; text-align:left }
+.admin th,.admin td { padding:15px 24px; border-bottom:1px solid #eee7e1; font-size:14px }
+.admin th { background:#f7efec; font-size:13px; color:var(--ink); font-weight:600 }
+.admin th:first-child { width:32% }
+.admin th:last-child { width:26% }
+.admin td div { font-weight:500 }
+.admin td span { width:36px; line-height:36px; text-align:center; background:#f4e2df; color:var(--ink); font-size:13px; border-radius:50%; flex:none }
+.admin tr:nth-child(3n+2) td span { color:#285651; background:#e0efec }
+.admin tr:nth-child(3n) td span { color:#52577d; background:#e9eaf6 }
+.admin time small { margin-left:8px }
+.admin-bottom span { margin-right:auto; color:var(--muted); font-size:13px }
+.admin-list .admin-bottom button { min-height:36px; padding:6px 10px }
+.admin-empty { padding:42px 16px; text-align:center }
+.admin-empty button,.admin section[role=alert] button { margin:16px auto 0 }
+@media (max-width:830px) {
+  .admin-periods { gap:8px }
+  .admin-periods button { display:grid; padding:14px; gap:5px; font-size:13px }
+  .admin-periods strong { margin:0; font-size:24px }
+  .admin th,.admin td { padding:12px }
+  .admin th:last-child { width:30% }
+}
+@media (max-width:680px) {
+  .admin header { height:62px }
+  .admin-bar { gap:14px }
+  .admin-bar a,.admin-bar button { font-size:12px; gap:4px }
+  .admin-bar a.admin-logo { font-size:20px }
+  .admin main { padding:25px 0 }
+  .admin-title { margin-bottom:17px }
+  .admin-title span { font-size:12px; padding:4px 9px }
+  .admin-periods button { font-size:12px; padding:10px; align-content:space-between }
+  .admin-tools,.admin-bottom { padding:14px; flex-wrap:wrap; gap:8px }
+  .admin-search { flex-basis:100%; max-width:none }
+  .admin select { flex:1 }
+  .admin table,.admin tbody,.admin tr,.admin td { display:block }
+  .admin thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+  .admin tr { padding:13px 16px; border-block-start:1px solid var(--edge) }
+  .admin td { padding:0; border:none }
+  .admin td:not(:first-child) { margin-left:46px; font-size:13px }
+  .admin td:last-child { color:var(--muted); font-size:12px; margin-top:4px }
+  .admin td:last-child::before { content:'Registered ' }
+  .admin-bottom { border-top:1px solid var(--edge) }
+  .admin-bottom span { flex-basis:100% }
+  .admin-bottom button { flex:1; justify-content:center }
+}

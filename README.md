@@ -20,6 +20,43 @@ On Windows, use `npm.cmd` if PowerShell blocks `npm.ps1`. The first run download
 
 This command builds React and starts Express with a disposable database. Ctrl+C stops it and discards the practice accounts and files. Run it again after editing code. Your local changes stay on your device until you push them.
 
+## View local registrations
+
+1. With `app:local` running, register a fictional account in [the local app](http://127.0.0.1:4100/).
+2. In the **same terminal running QUALIFI**, type `admin reader@example.org` with your practice email and press Enter. No password goes in the terminal.
+3. Refresh the dashboard and choose **Admin panel**, or open the [account directory](http://127.0.0.1:4100/#/admin) while signed in.
+
+Search names and emails, or select a count to filter by registration time. Counts always cover all local registrations, even during a search. Each row shows only the name, email and registration time.
+
+Only one account can view this directory at a time. Type `admin off` to revoke access, then refresh or close the tab to clear visible rows. Stopping the server clears the grant and all practice accounts. Each laptop has its own data. Accounts created on Render or in the Atlas development app stay separate.
+
+## View live registrations on Windows
+
+Each developer runs the viewer on their own laptop. Everyone sees the same live registrations. The practice app on port 4100 stays separate, and Render has no admin route.
+
+1. After saving your local changes, sync the admin branch. For example, on Timothy's existing branch, run the following commands once from the repository folder.
+
+   ```sh
+   git fetch origin
+   git switch timothy
+   git merge origin/codex/local-admin
+   ```
+
+2. Install Node.js 24 with npm. Double-click **Launch QUALIFI Admin.cmd** in the repository root. Keep the launcher in the folder. You can create a desktop shortcut to it. First launch installs dependencies if the folders are missing.
+3. Enter your individual Atlas reader username, such as `qualifi_timothy_viewer`. The owner can press Enter to use the original `qualifi_viewer` account. Type your own database password at the masked prompt.
+4. The [local team viewer](http://127.0.0.1:4300/) opens after a successful read. Paste the temporary **local access key** from the launcher into the browser. Keep the window open. Each laptop has its own key.
+
+**Lock** hides the rows in the browser. The same key can reopen them until the viewer stops. Close the tab and press Ctrl+C in the launcher to disconnect. After 30 minutes, double-click the launcher again for a new key. If port 4300 is busy, check for an existing viewer window first.
+
+### Owner setup for developer access
+
+GitHub access lets a teammate edit the code. Live access requires a separate account and network entry.
+
+1. Once per team database, with server dependencies installed, run `powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\server\setup-directory.ps1`. Enter the database password for `qualifi_render` privately. This owner-only command creates or verifies the [MongoDB view](https://www.mongodb.com/docs/manual/core/views/) named `qualifi_team.registration_directory`. It selects local registrations and exposes only display name, email and registration time. It refuses to replace an existing object with a different definition.
+2. After verification, create a separate [Atlas database user](https://www.mongodb.com/docs/atlas/security-add-mongodb-users/) per developer. Use the pattern `qualifi_<name>_viewer` in lowercase. Under **Specific Privileges**, assign only **read** on database `qualifi_team`, collection `registration_directory`. Restrict access to the Qualifi cluster. Leave built-in and custom roles empty. Never grant teammates access to the underlying `profiles` collection, which contains password hashes. The original owner's reader still uses that collection.
+3. Add the developer's exact current public IP to the [Atlas IP access list](https://www.mongodb.com/docs/atlas/security/ip-access-list/) if necessary. Preserve existing entries. Provide each person only their own login through a private channel. Keep passwords, access keys and database URLs out of Git.
+4. To revoke one person's access, disable or remove their individual Atlas user. Review any IP entry before removing it, since teammates may use the same network.
+
 ## Make a backend change
 
 Start from an updated main branch. Use one branch per change.
@@ -36,6 +73,7 @@ Run these checks from the repository root. The tests use fictional data and loca
 
 ```sh
 npm --prefix client run build:app
+npm --prefix client run build:viewer
 npm --prefix server test
 npm --prefix server run test:integration
 ```

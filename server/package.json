@@ -16,7 +16,7 @@
     "learning:lab": "npm --prefix ../client run build -- --outDir dist-learning && node dev/learning-lab.mjs",
     "documents:lab": "npm --prefix ../client run build -- --mode documents --outDir dist-documents && node dev/documents-lab.mjs",
     "notifications:lab": "npm --prefix ../client run build -- --mode notifications --outDir dist-notifications && node dev/notifications-lab.mjs",
-    "test:integration": "node --test integration/*.mjs",
+    "test:integration": "node --test --test-concurrency=2 integration/*.mjs",
     "test": "node seeds/atlas.mjs --check && node --test",
     "seed": "node --env-file=.env seeds/atlas.mjs"
   },

@@ -16,6 +16,7 @@ jobs:
       - run: npm --prefix client ci
       - run: npm --prefix server ci
       - run: npm --prefix client run build:app
+      - run: npm --prefix client run build:viewer
       - run: npm --prefix server test
       - run: npm --prefix server run test:integration
         env:

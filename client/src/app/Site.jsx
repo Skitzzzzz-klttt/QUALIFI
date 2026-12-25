@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { lazy, Suspense, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Bell, UserRound, Menu, X } from 'lucide-react';
 import '@fontsource/poppins/latin-400.css';
@@ -27,6 +27,8 @@ const screens = { dashboard:Dashboard, jobs:Jobs, learning:Learning, matching:Ma
 const go = route => { window.location.hash = '/' + route; };
 const routeByName = label => Object.keys(pages).find(key => pages[key] === label);
 const local = window.location.hostname === '127.0.0.1' && window.location.port === '4100';
+const Admin = lazy(() => import('./Admin.jsx'));
+if (local) pages.admin = 'Admin panel';
 const parseRoute = () => location.hash.slice(2).split('/');
 
 async function collect(path, field) {
@@ -38,7 +40,7 @@ async function collect(path, field) {
   }
 }
 
-function Workspace({ route, logout, expired }) {
+function Workspace({ route, logout, expired, isAdmin }) {
   const [page,id,source] = route;
   const [data,setData] = useState(null);
   const [inbox,setInbox] = useState(null);
@@ -93,6 +95,7 @@ function Workspace({ route, logout, expired }) {
           page === 'course' && key === (source === 'history' ? 'history' : 'learning') ? 'location' : undefined}>{pages[key]}</a>)}
       </nav>
       <div className="side-end" onClick={() => setMenu(false)}>
+        {isAdmin && <a href="#/admin">Admin panel</a>}
         <a href="#/contact">Help &amp; support</a>
         <div><a href="#/profile">My profile</a> · <button onClick={() => run(logout)}>Sign out</button></div>
       </div>
@@ -140,9 +143,13 @@ function Site() {
   },[page]);
   if (error) return <div className="loading"><p role="alert">{error}</p><button onClick={() => location.reload()}>Retry</button></div>;
   if (member === undefined) return <p className="loading">Opening QUALIFI…</p>;
-  if (Object.hasOwn(screens,page)) {
+  if (Object.hasOwn(screens,page) || page === 'admin') {
     const logout = async () => { await api('/auth/logout','POST',{}); go('home'); setMember(null); };
-    return <Workspace key={member.id} route={[page, ...rest]} logout={logout} expired={() => setMember(null)}/>;
+    if (page === 'admin') return <Suspense fallback={<p className="loading">Opening admin panel…</p>}>
+      <Admin logout={logout} expired={() => setMember(null)} />
+    </Suspense>;
+    return <Workspace key={member.id} route={[page, ...rest]} logout={logout}
+      isAdmin={local && member.isAdmin} expired={() => setMember(null)}/>;
   }
   const intended = privatePage ? route.join('/') : rest.join('/');
   const destination = Object.hasOwn(pages,intended.split('/')[0]) ? '/' + intended : '';

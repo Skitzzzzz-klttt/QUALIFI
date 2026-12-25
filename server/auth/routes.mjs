@@ -23,12 +23,13 @@ function credentials(body) {
   return { email, password };
 }
 
-// Only return fields needed to identify the signed-in applicant.
-function identity(profile) {
-  return { id: String(profile._id), displayName: profile.displayName };
-}
-
-export function authRoutes({ accounts = mongoAccounts, clientOrigin, apiOrigin, cookieName = 'qualifi.sid', team }) {
+export function authRoutes({ accounts = mongoAccounts, clientOrigin, apiOrigin, cookieName = 'qualifi.sid', team, localAdmin }) {
+  // Only return fields needed to identify the signed-in applicant and show their navigation.
+  function identity(profile) {
+    const result = { id: String(profile._id), displayName: profile.displayName };
+    if (localAdmin?.canView(profile)) result.isAdmin = true;
+    return result;
+  }
   const router = Router();
   const origins = new Set([clientOrigin, apiOrigin]);
   const cookie = { httpOnly: true, sameSite: 'lax', path: '/api', secure: apiOrigin.startsWith('https:') };
@@ -99,6 +100,7 @@ export function authRoutes({ accounts = mongoAccounts, clientOrigin, apiOrigin, 
   }
 
   router.get('/auth/me', requireLogin, (req, res) => res.json({ profile: identity(req.profile) }));
+  if (localAdmin) router.get('/admin/accounts', requireLogin, localAdmin.list);
   router.get('/opportunities', requireLogin, opportunities);
   router.use('/profile', requireLogin, profileRoutes);
   router.use('/saved-jobs', requireLogin, savedJobRoutes());

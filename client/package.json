@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "build:app": "vite build --mode app --base=/ --outDir dist-app",
+    "build:viewer": "vite build --mode viewer --base=/ --outDir dist-viewer",
     "build": "vite build --base=/lesson/"
   },
   "dependencies": {

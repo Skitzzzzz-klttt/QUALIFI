@@ -20,6 +20,7 @@ export function createApp({
   accounts,
   cookieName,
   team,
+  localAdmin,
   lessonDirectory,
   frontendDirectory,
   readOnly = false,
@@ -61,7 +62,8 @@ export function createApp({
 
   app.use('/api/jobs', jobRoutes(getJobs));
   app.get('/api/skills', listSkills);
-  app.use('/api', authRoutes({ accounts, clientOrigin, apiOrigin, cookieName, team }));
+  app.use('/api', authRoutes({ accounts, clientOrigin, apiOrigin, cookieName, team,
+    localAdmin: team || readOnly ? undefined : localAdmin }));
   app.use((_req, res) => res.status(404).json({ error: 'Route not found' }));
   app.use((error, _req, res, next) => {
     if (res.headersSent) return next(error);

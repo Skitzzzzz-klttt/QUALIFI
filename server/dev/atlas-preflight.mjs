@@ -32,7 +32,8 @@ if (import.meta.main) {
     // A single healthy secondary is not enough for the app. Confirm primary selection
     // and an application connection, both with the driver's default TLS checks.
     await retryConnection(async () => {
-      const client = new MongoClient('mongodb+srv://' + process.argv[2] + '/qualifi_dev', {
+      const database = process.argv[3] === 'qualifi_team' ? 'qualifi_team' : 'qualifi_dev';
+      const client = new MongoClient('mongodb+srv://' + process.argv[2] + '/' + database, {
         family: 4, maxPoolSize: 1, serverSelectionTimeoutMS: 10000
       });
       try {
