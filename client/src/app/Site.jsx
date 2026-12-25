@@ -131,10 +131,12 @@ function Site() {
   }, []);
   const [requested, ...rest] = route;
   const privatePage = Object.hasOwn(pages,requested);
-  const auth = ['signup','login'].includes(requested);
+  const auth = ['signup','login','forgot-password'].includes(requested);
   const page = privatePage ? (member ? requested : 'login') :
-    auth && member ? 'dashboard' : ['home','signup','login','contact','about'].includes(requested) ? requested :
-    member ? 'dashboard' : 'home';
+  auth && member ? 'dashboard' :
+  ['home','signup','login','forgot-password','contact','about'].includes(requested)
+    ? requested :
+  member ? 'dashboard' : 'home';
   useEffect(() => {
     document.title = 'Qualifi · ' + (pages[page] ?? ({login:'Log in',signup:'Sign up',home:'Job matching and skill development',about:'About',contact:'Contact'})[page]);
   },[page]);
