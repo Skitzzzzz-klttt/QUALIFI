@@ -39,6 +39,7 @@ test('team access, HTTPS login, session and private files across an Express rest
     await mongoose.connect(mongo.getUri('qualifi_team'), {autoIndex:false,autoCreate:false});
     const added = await prepareTeam();
     server = createApp({
+      requireEmailVerification: false, // Team-access tests use no external email provider.
       frontendDirectory:fileURLToPath(new URL('../../client/dist-app/',import.meta.url)),
       ...await teamOptions(config)
     }).listen(0,'127.0.0.1');

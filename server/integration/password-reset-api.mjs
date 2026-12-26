@@ -13,7 +13,7 @@ test('password reset persists in MongoDB and revokes old sessions', async t => {
     env: { PASSWORD_RESET_SECRET: 'integration-test-only-secret-at-least-32-characters' },
     sendEmail: async (email, code) => { mail.emit('code', { email, code }); }
   });
-  const server = createApp({ passwordReset }).listen(0, '127.0.0.1');
+  const server = createApp({ passwordReset, requireEmailVerification: false }).listen(0, '127.0.0.1');
   t.after(async () => {
     await new Promise(resolve => server.close(resolve));
     await close();

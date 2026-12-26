@@ -16,6 +16,13 @@ export function practiceAccounts() {
     },
     findLogin: email => emails.get(email),
     findProfile: id => profiles.get(id),
+    async verifyEmail(id) {
+      const profile = profiles.get(String(id));
+      if (!profile || profile.authProvider !== 'local') return false;
+      profile.emailVerifiedAt = new Date();
+      profile.emailVerificationRequired = false;
+      return true;
+    },
     async resetPassword(id, passwordHash) {
       const profile = profiles.get(String(id));
       if (!profile || profile.authProvider !== 'local') return false;

@@ -125,10 +125,52 @@ function Contact({ member }) {
   </>;
 }
 
+function VerifyEmail({ email, destination }) {
+  const [message, setMessage] = useState('Enter the six-digit code sent to your email.');
+  const [verified, setVerified] = useState(false);
+  const [pending, setPending] = useState(false);
+  async function verify(event) {
+    event.preventDefault();
+    const code = new FormData(event.currentTarget).get('code');
+    setPending(true);
+    try {
+      await api('/auth/verify-email', 'POST', { email, code });
+      setVerified(true);
+      setMessage('Email verified. You can now log in.');
+    } catch (error) { setMessage(error.message); }
+    finally { setPending(false); }
+  }
+  async function resend() {
+    setPending(true);
+    try {
+      await api('/auth/resend-verification', 'POST', { email });
+      setMessage('If verification is needed, a code will be sent. Please wait a minute before requesting another.');
+    } catch (error) { setMessage(error.message); }
+    finally { setPending(false); }
+  }
+  return <div className="account">
+    <div className="account-top">{logo}</div>
+    <div className="account-title"><h1>Verify your email</h1></div>
+    <div className="form-grid" style={{ maxWidth: 450, margin: '40px auto', padding: 16 }}>
+      <p className="wide">Email address {email}</p>
+      <p className="wide" role="status">{message}</p>
+      {!verified && <form className="form-grid wide" onSubmit={verify}>
+        <label className="wide">Verification code
+          <input name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required />
+        </label>
+        <button className="primary wide" disabled={pending}>Verify email</button>
+        <button type="button" className="wide" disabled={pending} onClick={resend}>Resend code</button>
+      </form>}
+      <a className="btn wide" href={'#/login' + destination}>Back to Log In</a>
+    </div>
+  </div>;
+}
+
 function Account({ signup, finish, destination, local }) {
   const [visible, setVisible] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState('');
+  const [verificationEmail, setVerificationEmail] = useState('');
   async function submit(event) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
@@ -142,15 +184,21 @@ function Account({ signup, finish, destination, local }) {
     let created = false;
     try {
       if (signup) {
-        await api('/auth/register', 'POST', { ...login, displayName });
+        const registration = await api('/auth/register', 'POST', { ...login, displayName });
         created = true;
+        if (registration.verificationRequired) {
+          setVerificationEmail(login.email);
+          return;
+        }
       }
       const { profile } = await api('/auth/login', 'POST', login);
       finish(profile);
     } catch (e) {
-      setError(created ? 'Account created. Please log in to continue.' : e.message);
+      if (e.code === 'EMAIL_VERIFICATION_REQUIRED') setVerificationEmail(login.email);
+      else setError(created ? 'Account created. Please log in to continue.' : e.message);
     } finally { setPending(false); }
   }
+  if (verificationEmail) return <VerifyEmail email={verificationEmail} destination={destination} />;
   return <div className="account">
     <div className="account-top">{logo}<a className="btn" href={'#/' + (signup ? 'login' : 'signup') + destination}>
       {signup ? 'Already a member? Log in' : 'New to QUALIFI? Sign up'}</a></div>

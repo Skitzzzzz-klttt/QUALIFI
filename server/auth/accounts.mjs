@@ -14,15 +14,23 @@ export const mongoAccounts = {
     }
   },
   findLogin(email) {
-    return Profile.findOne({ authProvider: 'local', authSubject: email }).select('+passwordHash +authVersion');
+    return Profile.findOne({ authProvider: 'local', authSubject: email })
+      .select('+passwordHash +authVersion +emailVerificationRequired +emailVerifiedAt');
   },
   findProfile(id) {
-    return Profile.findById(id).select('+authVersion');
+    return Profile.findById(id).select('+authVersion +emailVerificationRequired +emailVerifiedAt');
   },
   async resetPassword(id, passwordHash) {
     const result = await Profile.updateOne(
       { _id: id, authProvider: 'local' },
       { $set: { passwordHash }, $inc: { authVersion: 1 } }
+    );
+    return result.matchedCount === 1;
+  },
+  async verifyEmail(id) {
+    const result = await Profile.updateOne(
+      { _id: id, authProvider: 'local' },
+      { $set: { emailVerifiedAt: new Date(), emailVerificationRequired: false } }
     );
     return result.matchedCount === 1;
   }

@@ -43,6 +43,8 @@ const profileSchema = new Schema({
     required() { return this.authProvider === 'local' && (this.isNew || this.isSelected('passwordHash')); }
   },
   authVersion: { type: Number, select: false },
+  emailVerificationRequired: { type: Boolean, select: false },
+  emailVerifiedAt: { type: Date, select: false },
   displayName: requiredText,
   email: { ...requiredText, select: false, match: /^[^\s@]+@[^\s@]+\.[^\s@]+$/ },
   location: optionalText,
@@ -80,6 +82,8 @@ const profileSchema = new Schema({
       delete data.authSubject;
       delete data.passwordHash;
       delete data.authVersion;
+      delete data.emailVerificationRequired;
+      delete data.emailVerifiedAt;
       return data;
     }
   }

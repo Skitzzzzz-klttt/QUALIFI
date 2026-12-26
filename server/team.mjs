@@ -1,6 +1,7 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
 import MongoStore from 'connect-mongo';
 import mongoose from 'mongoose';
+import { rateLimit } from 'express-rate-limit';
 import { teamDatabase } from './seeds/development.mjs';
 
 const digest = value => createHash('sha256').update(value).digest();
@@ -26,16 +27,26 @@ export function teamConfig(env) {
   return { origin, password, secret };
 }
 
-function teamAccess(password) {
+export function teamAccess(password) {
   const expected = digest('Basic ' + Buffer.from('qualifi:' + password).toString('base64'));
+  const failedAccessLimit = rateLimit({
+    windowMs: 15 * 60 * 1000, limit: 30, skipSuccessfulRequests: true,
+    standardHeaders: true, legacyHeaders: false,
+    requestWasSuccessful: req => req.teamAuthorized === true,
+    message: 'Too many failed access attempts. Try again later.'
+  });
   return (req, res, next) => {
     if (['GET','HEAD'].includes(req.method) && ['/api/health','/api/ready'].includes(req.path)) return next();
     res.set('Cache-Control','private, no-store');
     if (!req.secure) return res.status(403).send('HTTPS required');
-    if (!timingSafeEqual(expected,digest(req.get('Authorization') || ''))) {
-      return res.set('WWW-Authenticate','Basic realm="Qualifi team"').status(401).send('Team access required');
-    }
-    next();
+    return failedAccessLimit(req, res, () => {
+      if (!timingSafeEqual(expected,digest(req.get('Authorization') || ''))) {
+        res.set('WWW-Authenticate','Basic realm="Qualifi team"').status(401).send('Team access required');
+      } else {
+        req.teamAuthorized = true;
+        next();
+      }
+    });
   };
 }
 

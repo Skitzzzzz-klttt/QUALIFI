@@ -29,7 +29,10 @@ function identity(profile) {
   return { id: String(profile._id), displayName: profile.displayName };
 }
 
-export function authRoutes({ accounts = mongoAccounts, passwordReset = passwordResetService(), clientOrigin, apiOrigin, cookieName = 'qualifi.sid', team }) {
+export function authRoutes({ accounts = mongoAccounts, passwordReset = passwordResetService(), team,
+  requireEmailVerification = Boolean(team) || process.env.NODE_ENV === 'production' ||
+    process.env.REQUIRE_EMAIL_VERIFICATION === 'true' || passwordReset.enabled,
+  clientOrigin, apiOrigin, cookieName = 'qualifi.sid' }) {
   const router = Router();
   const origins = new Set([clientOrigin, apiOrigin]);
   const cookie = { httpOnly: true, sameSite: 'lax', path: '/api', secure: apiOrigin.startsWith('https:') };
@@ -37,6 +40,12 @@ export function authRoutes({ accounts = mongoAccounts, passwordReset = passwordR
     windowMs: 60_000, limit: 20, standardHeaders: true, legacyHeaders: false,
     message: { error: 'Too many attempts. Try again in a minute.' }
   });
+  function sendCodeLater(email, purpose) {
+    setImmediate(() => passwordReset.issue(email, accounts, purpose).catch(error => {
+      const status = Number.isInteger(error.providerStatus) ? ' (provider HTTP ' + error.providerStatus + ')' : '';
+      console.error('Account email could not be issued' + status + '.');
+    }));
+  }
 
   router.use((req, res, next) => {
     res.set('Cache-Control', 'no-store');
@@ -67,12 +76,17 @@ export function authRoutes({ accounts = mongoAccounts, passwordReset = passwordR
       return res.status(400).json({ error: 'Use a name, valid email and 15–128 character password.' });
     }
     if (!accounts.available()) return res.status(503).json({ error: 'Database unavailable' });
+    if (requireEmailVerification && !passwordReset.enabled) {
+      return res.status(503).json({ error: 'Email verification is temporarily unavailable.' });
+    }
     const profile = await accounts.create({
       authProvider: 'local', authSubject: input.email, email: input.email,
-      displayName: name, passwordHash: await hashPassword(input.password)
+      displayName: name, passwordHash: await hashPassword(input.password),
+      ...(requireEmailVerification && { emailVerificationRequired: true })
     });
     if (!profile) return res.status(409).json({ error: 'Registration unavailable for this email' });
-    res.status(201).json({ profile: identity(profile) });
+    if (requireEmailVerification) sendCodeLater(input.email, 'verify');
+    res.status(201).json({ profile: identity(profile), verificationRequired: requireEmailVerification });
   });
 
   // 2. Authentication. Only a successful password check creates a signed-in session.
@@ -82,6 +96,13 @@ export function authRoutes({ accounts = mongoAccounts, passwordReset = passwordR
     const profile = input && await accounts.findLogin(input.email);
     if (!input || !await matchesPassword(input.password, profile?.passwordHash)) {
       return res.status(401).json({ error: 'Invalid email or password' });
+    }
+    if ((requireEmailVerification || profile.emailVerificationRequired) && !profile.emailVerifiedAt) {
+      if (!passwordReset.enabled) {
+        return res.status(503).json({ error: 'Email verification is temporarily unavailable.' });
+      }
+      sendCodeLater(input.email, 'verify');
+      return res.status(403).json({ error: 'Verify your email before logging in.', code: 'EMAIL_VERIFICATION_REQUIRED' });
     }
     await promisify(req.session.regenerate).call(req.session);
     req.session.profileId = String(profile._id);
@@ -99,6 +120,30 @@ export function authRoutes({ accounts = mongoAccounts, passwordReset = passwordR
     const email = value.trim().toLowerCase();
     return email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? email : null;
   }
+  router.post('/auth/resend-verification', resetLimit, async (req, res) => {
+    const email = resetEmail(req.body?.email);
+    if (!email) return res.status(400).json({ error: 'Enter a valid email address.' });
+    if (!passwordReset.enabled || !accounts.available()) {
+      return res.status(503).json({ error: 'Email verification is temporarily unavailable.' });
+    }
+    sendCodeLater(email, 'verify');
+    res.status(202).json({ message: 'If verification is needed, a code will be sent.' });
+  });
+  router.post('/auth/verify-email', resetLimit, async (req, res) => {
+    const email = resetEmail(req.body?.email);
+    const { code } = req.body ?? {};
+    if (!email || typeof code !== 'string' || !/^\d{6}$/.test(code)) {
+      return res.status(400).json({ error: 'Enter a valid email and six-digit code.' });
+    }
+    if (!passwordReset.enabled || !accounts.available()) {
+      return res.status(503).json({ error: 'Email verification is temporarily unavailable.' });
+    }
+    const invalid = () => res.status(400).json({ error: 'Invalid or expired verification code.' });
+    if (!await passwordReset.verify(email, code, 'verify')) return invalid();
+    const profile = await accounts.findLogin(email);
+    if (!profile || !await accounts.verifyEmail(profile._id)) return invalid();
+    res.json({ message: 'Email verified. Please log in.' });
+  });
   router.post('/auth/forgot-password', resetLimit, async (req, res) => {
     const email = resetEmail(req.body?.email);
     if (!email) return res.status(400).json({ error: 'Enter a valid email address.' });
@@ -106,9 +151,7 @@ export function authRoutes({ accounts = mongoAccounts, passwordReset = passwordR
       return res.status(503).json({ error: 'Password reset is temporarily unavailable.' });
     }
     // Keep account lookup and email delivery out of the response timing.
-    setImmediate(() => passwordReset.issue(email, accounts).catch(() => {
-      console.error('Password reset email could not be issued.');
-    }));
+    sendCodeLater(email, 'reset');
     res.status(202).json({ message: 'If this email is registered, a reset code will be sent.' });
   });
   router.post('/auth/reset-password', resetLimit, async (req, res) => {
@@ -135,6 +178,9 @@ export function authRoutes({ accounts = mongoAccounts, passwordReset = passwordR
     if (!accounts.available()) return res.status(503).json({ error: 'Database unavailable' });
     req.profile = await accounts.findProfile(id);
     if (!req.profile) return res.status(401).json({ error: 'Sign in first' });
+    if ((requireEmailVerification || req.profile.emailVerificationRequired) && !req.profile.emailVerifiedAt) {
+      return res.status(401).json({ error: 'Sign in first' });
+    }
     if ((req.session.authVersion ?? 0) !== (req.profile.authVersion ?? 0)) {
       return res.status(401).json({ error: 'Sign in first' });
     }

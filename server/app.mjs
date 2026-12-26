@@ -19,6 +19,7 @@ export function createApp({
   apiOrigin = 'http://127.0.0.1:3000',
   accounts,
   passwordReset,
+  requireEmailVerification,
   cookieName,
   team,
   lessonDirectory,
@@ -62,10 +63,13 @@ export function createApp({
 
   app.use('/api/jobs', jobRoutes(getJobs));
   app.get('/api/skills', listSkills);
-  app.use('/api', authRoutes({ accounts, passwordReset, clientOrigin, apiOrigin, cookieName, team }));
+  app.use('/api', authRoutes({ accounts, passwordReset, requireEmailVerification, clientOrigin, apiOrigin, cookieName, team }));
   app.use((_req, res) => res.status(404).json({ error: 'Route not found' }));
   app.use((error, _req, res, next) => {
     if (res.headersSent) return next(error);
+    if (error.code === 'PASSWORD_WORK_BUSY') {
+      return res.set('Retry-After', '5').status(503).json({ error: 'Please try again shortly.' });
+    }
     if (error.type === 'entity.parse.failed') return res.status(400).json({ error: 'Invalid JSON' });
     if (error.type === 'entity.too.large') return res.status(413).json({ error: 'Request too large' });
     res.status(500).json({ error: 'Internal server error' });

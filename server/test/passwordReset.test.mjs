@@ -34,7 +34,7 @@ async function start(t) {
     store: testStore(),
     sendEmail: async (email, code) => { mail.emit('code', { email, code }); }
   });
-  const server = createApp({ accounts: practiceAccounts(), passwordReset }).listen(0, '127.0.0.1');
+  const server = createApp({ accounts: practiceAccounts(), passwordReset, requireEmailVerification: false }).listen(0, '127.0.0.1');
   await once(server, 'listening');
   t.after(() => new Promise(resolve => server.close(resolve)));
   const base = 'http://127.0.0.1:' + server.address().port + '/api';
