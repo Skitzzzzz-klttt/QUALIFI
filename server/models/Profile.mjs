@@ -42,7 +42,7 @@ const profileSchema = new Schema({
     type: String, select: false,
     required() { return this.authProvider === 'local' && (this.isNew || this.isSelected('passwordHash')); }
   },
-  authVersion: { type: Number, default: 0, select: false },
+  authVersion: { type: Number, select: false },
   displayName: requiredText,
   email: { ...requiredText, select: false, match: /^[^\s@]+@[^\s@]+\.[^\s@]+$/ },
   location: optionalText,
