@@ -5,6 +5,7 @@ import session from 'express-session';
 import { rateLimit } from 'express-rate-limit';
 import { hashPassword, matchesPassword } from './password.mjs';
 import { mongoAccounts } from './accounts.mjs';
+import { passwordResetService } from './passwordReset.mjs';
 import { profileRoutes } from '../routes/profile.mjs';
 import { savedJobRoutes } from '../routes/savedJobs.mjs';
 import { applicationRoutes } from '../routes/applications.mjs';
@@ -28,7 +29,7 @@ function identity(profile) {
   return { id: String(profile._id), displayName: profile.displayName };
 }
 
-export function authRoutes({ accounts = mongoAccounts, clientOrigin, apiOrigin, cookieName = 'qualifi.sid', team }) {
+export function authRoutes({ accounts = mongoAccounts, passwordReset = passwordResetService(), clientOrigin, apiOrigin, cookieName = 'qualifi.sid', team }) {
   const router = Router();
   const origins = new Set([clientOrigin, apiOrigin]);
   const cookie = { httpOnly: true, sameSite: 'lax', path: '/api', secure: apiOrigin.startsWith('https:') };
@@ -84,8 +85,47 @@ export function authRoutes({ accounts = mongoAccounts, clientOrigin, apiOrigin, 
     }
     await promisify(req.session.regenerate).call(req.session);
     req.session.profileId = String(profile._id);
+    req.session.authVersion = profile.authVersion ?? 0;
     await promisify(req.session.save).call(req.session);
     res.json({ profile: identity(profile) });
+  });
+
+  const resetLimit = rateLimit({
+    windowMs: 15 * 60 * 1000, limit: 30, standardHeaders: true, legacyHeaders: false,
+    message: { error: 'Too many attempts. Try again later.' }
+  });
+  function resetEmail(value) {
+    if (typeof value !== 'string') return null;
+    const email = value.trim().toLowerCase();
+    return email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? email : null;
+  }
+  router.post('/auth/forgot-password', resetLimit, async (req, res) => {
+    const email = resetEmail(req.body?.email);
+    if (!email) return res.status(400).json({ error: 'Enter a valid email address.' });
+    if (!passwordReset.enabled || !accounts.available()) {
+      return res.status(503).json({ error: 'Password reset is temporarily unavailable.' });
+    }
+    // Keep account lookup and email delivery out of the response timing.
+    setImmediate(() => passwordReset.issue(email, accounts).catch(() => {
+      console.error('Password reset email could not be issued.');
+    }));
+    res.status(202).json({ message: 'If this email is registered, a reset code will be sent.' });
+  });
+  router.post('/auth/reset-password', resetLimit, async (req, res) => {
+    const email = resetEmail(req.body?.email);
+    const { code, password } = req.body ?? {};
+    if (!email || typeof code !== 'string' || !/^\d{6}$/.test(code) ||
+        typeof password !== 'string' || password.length < 15 || password.length > 128) {
+      return res.status(400).json({ error: 'Enter a six-digit code and a password of 15–128 characters.' });
+    }
+    if (!passwordReset.enabled || !accounts.available()) {
+      return res.status(503).json({ error: 'Password reset is temporarily unavailable.' });
+    }
+    const invalid = () => res.status(400).json({ error: 'Invalid or expired reset code.' });
+    if (!await passwordReset.verify(email, code)) return invalid();
+    const profile = await accounts.findLogin(email);
+    if (!profile || !await accounts.resetPassword(profile._id, await hashPassword(password))) return invalid();
+    res.json({ message: 'Password updated. Please log in.' });
   });
 
   // 3. Middleware runs before each protected handler, including after a page refresh.
@@ -95,6 +135,9 @@ export function authRoutes({ accounts = mongoAccounts, clientOrigin, apiOrigin, 
     if (!accounts.available()) return res.status(503).json({ error: 'Database unavailable' });
     req.profile = await accounts.findProfile(id);
     if (!req.profile) return res.status(401).json({ error: 'Sign in first' });
+    if ((req.session.authVersion ?? 0) !== (req.profile.authVersion ?? 0)) {
+      return res.status(401).json({ error: 'Sign in first' });
+    }
     next();
   }
 

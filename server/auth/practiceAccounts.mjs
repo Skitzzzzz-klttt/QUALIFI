@@ -15,6 +15,13 @@ export function practiceAccounts() {
       return profile;
     },
     findLogin: email => emails.get(email),
-    findProfile: id => profiles.get(id)
+    findProfile: id => profiles.get(id),
+    async resetPassword(id, passwordHash) {
+      const profile = profiles.get(String(id));
+      if (!profile || profile.authProvider !== 'local') return false;
+      profile.passwordHash = passwordHash;
+      profile.authVersion = (profile.authVersion ?? 0) + 1;
+      return true;
+    }
   };
 }

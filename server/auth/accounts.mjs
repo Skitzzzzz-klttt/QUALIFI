@@ -14,9 +14,16 @@ export const mongoAccounts = {
     }
   },
   findLogin(email) {
-    return Profile.findOne({ authProvider: 'local', authSubject: email }).select('+passwordHash');
+    return Profile.findOne({ authProvider: 'local', authSubject: email }).select('+passwordHash +authVersion');
   },
   findProfile(id) {
-    return Profile.findById(id);
+    return Profile.findById(id).select('+authVersion');
+  },
+  async resetPassword(id, passwordHash) {
+    const result = await Profile.updateOne(
+      { _id: id, authProvider: 'local' },
+      { $set: { passwordHash }, $inc: { authVersion: 1 } }
+    );
+    return result.matchedCount === 1;
   }
 };
