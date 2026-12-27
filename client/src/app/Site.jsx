@@ -22,6 +22,10 @@ const pages = {
   profile:'My profile', notifications:'Notifications', course:'Course description'
 };
 const sections = ['dashboard','jobs','learning','matching','saved','applications','history','documents'];
+const publicTitles = {
+  home:'Job matching and skill development', about:'About', contact:'Contact',
+  login:'Log in', signup:'Sign up', 'forgot-password':'Forgot password'
+};
 const screens = { dashboard:Dashboard, jobs:Jobs, learning:Learning, matching:Matching, saved:Jobs,
   applications:Applications, history:History, profile:Profile, course:Course, documents:Documents, notifications:Notifications };
 const go = route => { window.location.hash = '/' + route; };
@@ -134,12 +138,13 @@ function Site() {
   }, []);
   const [requested, ...rest] = route;
   const privatePage = Object.hasOwn(pages,requested);
-  const auth = ['signup','login'].includes(requested);
+  const auth = ['signup','login','forgot-password'].includes(requested);
   const page = privatePage ? (member ? requested : 'login') :
-    auth && member ? 'dashboard' : ['home','signup','login','contact','about'].includes(requested) ? requested :
+    auth && member ? 'dashboard' :
+    Object.hasOwn(publicTitles,requested) ? requested :
     member ? 'dashboard' : 'home';
   useEffect(() => {
-    document.title = 'Qualifi · ' + (pages[page] ?? ({login:'Log in',signup:'Sign up',home:'Job matching and skill development',about:'About',contact:'Contact'})[page]);
+    document.title = 'Qualifi · ' + (pages[page] ?? publicTitles[page]);
   },[page]);
   if (error) return <div className="loading"><p role="alert">{error}</p><button onClick={() => location.reload()}>Retry</button></div>;
   if (member === undefined) return <p className="loading">Opening QUALIFI…</p>;

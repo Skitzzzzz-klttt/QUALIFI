@@ -31,7 +31,8 @@ async function start() {
       await access(join(frontendDirectory,'index.html'));
     } catch (error) {
       console.error(error.code === 'ENOENT' ? 'Build the frontend before hosting.' : error.message);
-      throw error;
+      process.exitCode = 1;
+      return;
     }
   }
   if (!Number.isInteger(port) || (!probe && port < 1) || port > 65535) {

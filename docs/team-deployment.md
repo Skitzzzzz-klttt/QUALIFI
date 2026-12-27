@@ -48,15 +48,23 @@ If a remote already exists, verify its destination first. Never force-push over 
 
 ## 3. Create the Render service
 
+**Existing service upgrade** — Before deploying this release, check all three settings below in the service's **Environment** tab. Add missing values privately and use [Save only](https://render.com/docs/configure-environment-variables#setting-environment-variables) to stage them. [Blueprint updates](https://render.com/docs/blueprint-spec#setting-environment-variables) skip new `sync: false` entries on existing services.
+
+- `PASSWORD_RESET_SECRET` needs a separate random value of at least 32 characters. See [generation instructions](password-recovery.md#configure-email).
+- `RESEND_API_KEY` needs a sending key.
+- `RESET_EMAIL_FROM` needs an address on a verified sender domain.
+
+Before releasing, test both verification and password recovery on a disposable [local copy](password-recovery.md#configure-email) with a team-controlled inbox and separate test credentials. The hosted process stops before connecting to Atlas if settings are missing. Passing startup checks alone cannot confirm delivery.
+
 1. Sign in to Render. Choose **New → Blueprint**, connect the private repository, and select `main` with [render.yaml](../render.yaml) at the root. Limit GitHub integration access to the intended repository. Confirm one Node web service and the free instance plan before applying. If the service name is taken, choose an available one in the YAML before setup.
-2. Enter `MONGODB_URI` when prompted. The [Blueprint](https://render.com/docs/blueprint-spec) generates two separate values, `TEAM_PASSWORD` for browser access and `SESSION_SECRET` for cookie signing. Keep the session secret stable across deploys. Render supplies the port and [external URL](https://render.com/docs/environment-variables). Leave `APP_ORIGIN` unset for the default address.
+2. For a new service, enter `MONGODB_URI`, `RESEND_API_KEY` and `RESET_EMAIL_FROM` when prompted. The [Blueprint](https://render.com/docs/blueprint-spec) generates `TEAM_PASSWORD`, `SESSION_SECRET` and `PASSWORD_RESET_SECRET` separately. Keep these stable across deploys. Render supplies the port and [external URL](https://render.com/docs/environment-variables). Leave `APP_ORIGIN` unset for the default address.
 3. As soon as the service exists, open **Connect → Outbound**. Add the [listed outbound ranges](https://render.com/docs/outbound-ip-addresses) to the [Atlas project IP access list](https://www.mongodb.com/docs/atlas/security/ip-access-list/). Render ranges can be shared. Retain only necessary entries and avoid `0.0.0.0/0`. Teammates accessing the website need no Atlas network access. If the first deployment timed out, retry **Manual Deploy** after Atlas applies the changes.
 4. Set **Blueprint → Settings → Auto Sync** to **No** before inviting collaborators. [Blueprint sync](https://render.com/docs/infrastructure-as-code) can apply configuration changes separately from code deployments. Service auto-deploy is already off in the YAML. Review all changes to the build, dependencies, workflow and server before deploying, since deployed code has access to secrets.
 5. Open the actual HTTPS URL shown by Render. Check `/api/health` for `"status":"ok"` and `/api/ready` for `"database":"ready"`. These two probes are public. Opening the home page should prompt for credentials. From the owner's service **Environment** screen, retrieve only `TEAM_PASSWORD` for the group. If needed, set a new long random value there and redeploy.
 
 ## 4. Verify access before sharing
 
-- On a phone using mobile data, open the Render address. Use **qualifi** as the browser username and the group password. Create an individual applicant account with a fictional email and a unique password of 15–128 characters.
+- On a phone using mobile data, open the Render address. Use **qualifi** as the browser username and the group password. Create an applicant with a test inbox you control and a unique password of 15–128 characters. Verify the six-digit code and sign in. Older accounts must also verify. Replace fictional addresses by registering fresh test accounts, leaving the old records alone.
 - Save a job, edit the profile and upload a small fictional PDF. On another browser or device, sign in as the same applicant and check these changes. Register a second applicant and verify that the first applicant's private documents and saved jobs are absent.
 - Restart the service. Verify the same account still has its data and can download the PDF. Sessions have a 30-minute lifetime. After expiry, sign in again. Signing out of QUALIFI clears the applicant session. Close all private windows to clear cached browser credentials on a shared device.
 - Share the working HTTPS address and browser credentials privately with the group. Local addresses such as `127.0.0.1:4200` only work on the computer running that server.
@@ -71,6 +79,6 @@ When someone leaves, remove their GitHub access and change `TEAM_PASSWORD` in Re
 
 ## Storage and limits
 
-The initial catalogue adds 8 skills, 5 jobs and 6 courses. Restarts add missing catalogue IDs only. There are nine domain collections, plus `sessions` for expiring sign-ins and `privatePdfFiles` for file bytes. PDF metadata stays in `documents`. The 5 MiB per-file limit still applies. Watch Atlas storage usage.
+The initial catalogue adds 8 skills, 5 jobs and 6 courses. Restarts add missing catalogue IDs only. There are nine domain collections, plus `sessions` for expiring sign-ins, `passwordResetChallenges` for expiring verification and recovery challenges and `privatePdfFiles` for file bytes. PDF metadata stays in `documents`. The 5 MiB per-file limit still applies. Watch Atlas storage usage.
 
-[Render free services](https://render.com/docs/free) can sleep when idle and have temporary local storage. Allow time for the first request to wake the service. The team app keeps uploads and sessions in MongoDB. This is a coursework preview. Applications are tracked privately, contact prepares a draft, and password recovery is pending. Use fictional records only.
+[Render free services](https://render.com/docs/free) can sleep when idle and have temporary local storage. Allow time for the first request to wake the service. The team app keeps uploads and sessions in MongoDB. This is a coursework preview. Applications are tracked privately and contact prepares a draft. Use fictional profile details and dummy documents.

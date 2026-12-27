@@ -5,6 +5,7 @@ import session from 'express-session';
 import { rateLimit } from 'express-rate-limit';
 import { hashPassword, matchesPassword } from './password.mjs';
 import { mongoAccounts } from './accounts.mjs';
+import { passwordResetService } from './passwordReset.mjs';
 import { profileRoutes } from '../routes/profile.mjs';
 import { savedJobRoutes } from '../routes/savedJobs.mjs';
 import { applicationRoutes } from '../routes/applications.mjs';
@@ -23,7 +24,11 @@ function credentials(body) {
   return { email, password };
 }
 
-export function authRoutes({ accounts = mongoAccounts, clientOrigin, apiOrigin, cookieName = 'qualifi.sid', team, localAdmin }) {
+export function authRoutes({ accounts = mongoAccounts, passwordReset = passwordResetService(), team, localAdmin,
+  requireEmailVerification: localVerification = passwordReset.enabled,
+  clientOrigin, apiOrigin, cookieName = 'qualifi.sid' }) {
+  const requireEmailVerification = Boolean(team) || process.env.NODE_ENV === 'production' ||
+    process.env.REQUIRE_EMAIL_VERIFICATION === 'true' || localVerification;
   // Only return fields needed to identify the signed-in applicant and show their navigation.
   function identity(profile) {
     const result = { id: String(profile._id), displayName: profile.displayName };
@@ -37,6 +42,12 @@ export function authRoutes({ accounts = mongoAccounts, clientOrigin, apiOrigin, 
     windowMs: 60_000, limit: 20, standardHeaders: true, legacyHeaders: false,
     message: { error: 'Too many attempts. Try again in a minute.' }
   });
+  function sendCodeLater(email, purpose) {
+    setImmediate(() => passwordReset.issue(email, accounts, purpose).catch(error => {
+      const status = Number.isInteger(error.providerStatus) ? ' (provider HTTP ' + error.providerStatus + ')' : '';
+      console.error('Account email could not be issued' + status + '.');
+    }));
+  }
 
   router.use((req, res, next) => {
     res.set('Cache-Control', 'no-store');
@@ -67,12 +78,17 @@ export function authRoutes({ accounts = mongoAccounts, clientOrigin, apiOrigin, 
       return res.status(400).json({ error: 'Use a name, valid email and 15–128 character password.' });
     }
     if (!accounts.available()) return res.status(503).json({ error: 'Database unavailable' });
+    if (requireEmailVerification && !passwordReset.enabled) {
+      return res.status(503).json({ error: 'Email verification is temporarily unavailable.' });
+    }
     const profile = await accounts.create({
       authProvider: 'local', authSubject: input.email, email: input.email,
-      displayName: name, passwordHash: await hashPassword(input.password)
+      displayName: name, passwordHash: await hashPassword(input.password),
+      ...(requireEmailVerification && { emailVerificationRequired: true })
     });
     if (!profile) return res.status(409).json({ error: 'Registration unavailable for this email' });
-    res.status(201).json({ profile: identity(profile) });
+    if (requireEmailVerification) sendCodeLater(input.email, 'verify');
+    res.status(201).json({ profile: identity(profile), verificationRequired: requireEmailVerification });
   });
 
   // 2. Authentication. Only a successful password check creates a signed-in session.
@@ -83,10 +99,78 @@ export function authRoutes({ accounts = mongoAccounts, clientOrigin, apiOrigin, 
     if (!input || !await matchesPassword(input.password, profile?.passwordHash)) {
       return res.status(401).json({ error: 'Invalid email or password' });
     }
+    if ((requireEmailVerification || profile.emailVerificationRequired) && !profile.emailVerifiedAt) {
+      if (!passwordReset.enabled) {
+        return res.status(503).json({ error: 'Email verification is temporarily unavailable.' });
+      }
+      sendCodeLater(input.email, 'verify');
+      return res.status(403).json({ error: 'Verify your email before logging in.', code: 'EMAIL_VERIFICATION_REQUIRED' });
+    }
     await promisify(req.session.regenerate).call(req.session);
     req.session.profileId = String(profile._id);
+    req.session.authVersion = profile.authVersion ?? 0;
     await promisify(req.session.save).call(req.session);
     res.json({ profile: identity(profile) });
+  });
+
+  const resetLimit = rateLimit({
+    windowMs: 15 * 60 * 1000, limit: 30, standardHeaders: true, legacyHeaders: false,
+    message: { error: 'Too many attempts. Try again later.' }
+  });
+  function resetEmail(value) {
+    if (typeof value !== 'string') return null;
+    const email = value.trim().toLowerCase();
+    return email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? email : null;
+  }
+  router.post('/auth/resend-verification', resetLimit, async (req, res) => {
+    const email = resetEmail(req.body?.email);
+    if (!email) return res.status(400).json({ error: 'Enter a valid email address.' });
+    if (!passwordReset.enabled || !accounts.available()) {
+      return res.status(503).json({ error: 'Email verification is temporarily unavailable.' });
+    }
+    sendCodeLater(email, 'verify');
+    res.status(202).json({ message: 'If verification is needed, a code will be sent.' });
+  });
+  router.post('/auth/verify-email', resetLimit, async (req, res) => {
+    const email = resetEmail(req.body?.email);
+    const { code } = req.body ?? {};
+    if (!email || typeof code !== 'string' || !/^\d{6}$/.test(code)) {
+      return res.status(400).json({ error: 'Enter a valid email and six-digit code.' });
+    }
+    if (!passwordReset.enabled || !accounts.available()) {
+      return res.status(503).json({ error: 'Email verification is temporarily unavailable.' });
+    }
+    const invalid = () => res.status(400).json({ error: 'Invalid or expired verification code.' });
+    if (!await passwordReset.verify(email, code, 'verify')) return invalid();
+    const profile = await accounts.findLogin(email);
+    if (!profile || !await accounts.verifyEmail(profile._id)) return invalid();
+    res.json({ message: 'Email verified. Please log in.' });
+  });
+  router.post('/auth/forgot-password', resetLimit, async (req, res) => {
+    const email = resetEmail(req.body?.email);
+    if (!email) return res.status(400).json({ error: 'Enter a valid email address.' });
+    if (!passwordReset.enabled || !accounts.available()) {
+      return res.status(503).json({ error: 'Password reset is temporarily unavailable.' });
+    }
+    // Keep account lookup and email delivery out of the response timing.
+    sendCodeLater(email, 'reset');
+    res.status(202).json({ message: 'If this email is registered, a reset code will be sent.' });
+  });
+  router.post('/auth/reset-password', resetLimit, async (req, res) => {
+    const email = resetEmail(req.body?.email);
+    const { code, password } = req.body ?? {};
+    if (!email || typeof code !== 'string' || !/^\d{6}$/.test(code) ||
+        typeof password !== 'string' || password.length < 15 || password.length > 128) {
+      return res.status(400).json({ error: 'Enter a six-digit code and a password of 15–128 characters.' });
+    }
+    if (!passwordReset.enabled || !accounts.available()) {
+      return res.status(503).json({ error: 'Password reset is temporarily unavailable.' });
+    }
+    const invalid = () => res.status(400).json({ error: 'Invalid or expired reset code.' });
+    if (!await passwordReset.verify(email, code)) return invalid();
+    const profile = await accounts.findLogin(email);
+    if (!profile || !await accounts.resetPassword(profile._id, await hashPassword(password))) return invalid();
+    res.json({ message: 'Password updated. Please log in.' });
   });
 
   // 3. Middleware runs before each protected handler, including after a page refresh.
@@ -96,6 +180,12 @@ export function authRoutes({ accounts = mongoAccounts, clientOrigin, apiOrigin, 
     if (!accounts.available()) return res.status(503).json({ error: 'Database unavailable' });
     req.profile = await accounts.findProfile(id);
     if (!req.profile) return res.status(401).json({ error: 'Sign in first' });
+    if ((requireEmailVerification || req.profile.emailVerificationRequired) && !req.profile.emailVerifiedAt) {
+      return res.status(401).json({ error: 'Sign in first' });
+    }
+    if ((req.session.authVersion ?? 0) !== (req.profile.authVersion ?? 0)) {
+      return res.status(401).json({ error: 'Sign in first' });
+    }
     next();
   }
 

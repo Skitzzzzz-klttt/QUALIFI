@@ -11,6 +11,7 @@ export async function api(path, method = 'GET', body) {
   if (!response.ok) {
     const error = new Error(data.error || 'Request failed.');
     error.status = response.status;
+    error.code = data.code;
     throw error;
   }
   return data;

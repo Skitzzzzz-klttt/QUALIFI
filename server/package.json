@@ -2,7 +2,7 @@
   "name": "qualifi-server",
   "private": true,
   "scripts": {
-    "app:local": "npm --prefix ../client run build:app && node dev/app-local.mjs",
+    "app:local": "npm --prefix ../client run build:app && node --env-file-if-exists=.env dev/app-local.mjs",
     "start": "node --env-file-if-exists=.env server.mjs",
     "start:team": "node server.mjs --team",
     "dev": "node --watch --env-file-if-exists=.env server.mjs",

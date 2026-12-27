@@ -2,7 +2,7 @@
 
 QUALIFI connects job search, skill matching, course recommendations and application tracking. React and Express share one origin. The backend uses Node.js, Mongoose and MongoDB.
 
-**Testing the shared app?** Once the owner deploys, open the team's HTTPS link, enter the group access credentials, then register your own fictional applicant. You can use a phone or laptop. You only need GitHub access to work on the code.
+**Testing the shared app?** After this release, open the team's HTTPS link, enter the group credentials and register with an inbox you control. Use fictional profile details. Every applicant needs to [verify their email](docs/email-verification.md) once, including existing users. If the old email was fictional, create a fresh test account. GitHub access is only needed to work on the code.
 
 ## Run your own copy
 
@@ -18,7 +18,7 @@ npm --prefix server run app:local
 
 On Windows, use `npm.cmd` if PowerShell blocks `npm.ps1`. The first run downloads a MongoDB binary and can take several minutes (roughly 925 MB on Windows). Wait for the terminal to report that QUALIFI is ready. Open [the local app](http://127.0.0.1:4100/) on that computer. Register with a fictional email and a unique 15–128 character password. No Atlas URI or Render secrets are needed.
 
-This command builds React and starts Express with a disposable database. Ctrl+C stops it and discards the practice accounts and files. Run it again after editing code. Your local changes stay on your device until you push them.
+This command builds React and starts Express with a disposable database. Ctrl+C stops it and discards the practice accounts and files. Run it again after editing code. Your local changes stay on your device until you push them. Leave the email settings empty for offline practice. If you configure [email delivery](docs/password-recovery.md) in `server/.env`, use an inbox you control even locally.
 
 ## View local registrations
 
@@ -34,12 +34,12 @@ Only one account can view this directory at a time. Type `admin off` to revoke a
 
 Each developer runs the viewer on their own laptop. Everyone sees the same live registrations. The practice app on port 4100 stays separate, and Render has no admin route.
 
-1. After saving your local changes, sync the admin branch. For example, on Timothy's existing branch, run the following commands once from the repository folder.
+1. Save your work first. To review the combined changes, switch to the integration branch instead of merging the two feature branches yourself. After release, use the updated `main` branch.
 
    ```sh
    git fetch origin
-   git switch timothy
-   git merge origin/codex/local-admin
+   git switch codex/integration-admin-auth
+   git pull --ff-only
    ```
 
 2. Install Node.js 24 with npm. Double-click **Launch QUALIFI Admin.cmd** in the repository root. Keep the launcher in the folder. You can create a desktop shortcut to it. First launch installs dependencies if the folders are missing.
