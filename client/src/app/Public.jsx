@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ArrowRight, BriefcaseBusiness, ChartNoAxesColumnIncreasing, GraduationCap, Route, Mail, Phone, MapPin, Eye, EyeOff } from 'lucide-react';
 import { api } from '../api.js';
 import { ForgotPassword } from './ForgotPassword.jsx';
@@ -40,39 +40,71 @@ function Footer() {
 }
 
 function Home({ member }) {
-  return <>
-    <div className="hero">
+  const homeRef = useRef(null);
+  useEffect(() => {
+    if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const elements = [...homeRef.current.querySelectorAll('[data-reveal]')];
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.classList.remove('reveal-pending');
+        observer.unobserve(entry.target);
+      }
+    }, { threshold: 0.12 });
+    for (const element of elements) {
+      if (element.getBoundingClientRect().top > window.innerHeight) {
+        element.classList.add('reveal-pending');
+        observer.observe(element);
+      }
+    }
+    return () => {
+      observer.disconnect();
+      elements.forEach(element => element.classList.remove('reveal-pending'));
+    };
+  }, []);
+  return <div className="home-page" ref={homeRef}>
       <Menu member={member} page="home" />
+    <div className="home-hero">
       <div className="hero-copy">
-        <h1>A One Stop Destination for Job Matching and Skill Development</h1>
+        <span className="hero-eyebrow">Job matching &amp; skill development</span>
+        <h1>Find your fit.<br /><span>Build your skills.</span></h1>
         <p>Build job-ready skills, explore learning resources and find roles where you can thrive.</p>
         <div className="actions">
-          <a className="btn primary" href={member ? '#/jobs' : '#/signup'}>{member ? 'Explore jobs' : 'Sign Up'}</a>
+          <a className="btn primary" href={member ? '#/jobs' : '#/signup'}>{member ? 'Explore jobs' : 'Get started'} <ArrowRight size={17} /></a>
           <a className="btn" href="#/about">Learn More</a>
         </div>
       </div>
+      <div className="hero-photo">
+        <img src="/photos/handshake.jpg" alt="Two professionals shaking hands in an office" fetchPriority="high" />
+      </div>
     </div>
     <div className="wrap">
-      <div className="steps">{['Discover Employment Opportunities', 'Understand Your Skill Gaps', 'Build Your Qualifications'].map((title, i) =>
+      <div className="steps" data-reveal>{['Discover Employment Opportunities', 'Understand Your Skill Gaps', 'Build Your Qualifications'].map((title, i) =>
         <a key={title} href={'#/' + ['jobs', 'matching', 'learning'][i]}><strong>0{i + 1}</strong>{title}</a>)}</div>
-      <div className="intro split-photo">
-        <img src="/photos/developer.jpg" loading="lazy" alt="Code on a developer’s laptop" />
+      <div className="intro split-photo" data-reveal>
+        <img src="/photos/contact.jpg" loading="lazy" decoding="async" alt="A team working together around a table of laptops" />
         <div><h2>What Is QUALIFI?</h2>
           <p>QUALIFI helps you find opportunities and understand what employers expect. Compare your profile with a job listing, spot the skills you need and find courses to help you build them.</p>
           <a href="#/about" className="round" aria-label="About Qualifi"><ArrowRight /></a>
         </div>
       </div>
-      <div className="tool-heading"><h2>QUALIFI Tools</h2><p>Explore the tools designed to support your career development.</p></div>
-      <div className="public-tools">{tools.map(([Icon, title, description, route]) =>
+      <div className="tool-heading" data-reveal><h2>QUALIFI Tools</h2><p>Explore the tools designed to support your career development.</p></div>
+      <div className="public-tools" data-reveal>{tools.map(([Icon, title, description, route]) =>
         <a href={'#/' + route} key={title}>
           <span className="tool-icon"><Icon size={54} strokeWidth={2.3} /></span>
           <div><h3>{title}</h3><p>{description}</p></div><span className="round"><ArrowRight /></span>
         </a>)}</div>
-      <div className="benefits"><h2>Why Choose QUALIFI?</h2><p>Make more informed decisions about your next career move.</p>
+      <div className="career-photos" data-reveal>
+        <figure><img src="/photos/desk.jpg" loading="lazy" decoding="async" alt="A modern workplace with glass meeting rooms" />
+          <figcaption>Explore workplaces and opportunities</figcaption></figure>
+        <figure><img src="/photos/developer.jpg" loading="lazy" decoding="async" alt="Programming code on a screen" />
+          <figcaption>Develop skills through learning</figcaption></figure>
+      </div>
+      <div className="benefits" data-reveal><h2>Why Choose QUALIFI?</h2><p>Make more informed decisions about your next career move.</p>
         {benefits.map(([title, text], i) => <div key={title}><strong>0{i + 1}</strong><div><h3>{title}</h3><p>{text}</p></div></div>)}
       </div>
     </div>
-  </>;
+  </div>;
 }
 
 function About({ member }) {
