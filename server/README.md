@@ -1,6 +1,6 @@
 # Qualifi Express API
 
-**Group project** · For backend edits, follow the [local contributor setup](../README.md). For the shared preview, follow the [Render guide](../docs/team-deployment.md). Only `start:team` enables the group password, HTTPS cookies, persistent MongoDB sessions and database-backed PDF storage. The local instructions below describe separate development modes.
+**Group project** · For backend edits, follow the [local contributor setup](../README.md). For hosting, follow the [Render guide](../docs/team-deployment.md). The `start:team` command enables HTTPS cookies, persistent MongoDB sessions and database-backed PDF storage. Set `SITE_ACCESS=public` on Render for public signup. The default `team` mode adds a shared browser password. The local instructions below describe separate development modes.
 
 Run these commands from the Qualifi project root using PowerShell and Node.js 24. Install dependencies with `npm.cmd --prefix server ci` on a fresh checkout.
 

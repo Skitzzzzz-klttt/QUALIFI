@@ -40,7 +40,22 @@ test('hosted settings fail closed on missing secrets, HTTP, unsafe TLS or a non-
   ]) assert.throws(() => teamConfig({...env,...overrides}));
 });
 
-test('team access, HTTPS login, session and private files across an Express restart', async t => {
+test('public access is explicit and still requires the session and email secrets', () => {
+  const publicEnv = {...env, SITE_ACCESS:'public', TEAM_PASSWORD:undefined};
+  assert.equal(teamConfig(publicEnv).access, 'public');
+  assert.equal(teamConfig(env).access, 'team');
+  assert.throws(() => teamConfig({...env, SITE_ACCESS:'pubic'}), /SITE_ACCESS/);
+  for (const key of ['SESSION_SECRET', 'PASSWORD_RESET_SECRET', 'RESEND_API_KEY']) {
+    assert.throws(() => teamConfig({...publicEnv, [key]:undefined}), new RegExp(key));
+  }
+});
+
+for (const access of ['team','public']) {
+  test(`${access} access, HTTPS login, session and private files across an Express restart`,
+    t => exerciseHostedApp(t, access));
+}
+
+async function exerciseHostedApp(t, access) {
   const mongo = await MongoMemoryServer.create({instance:{ip:'127.0.0.1'}});
   let server, base;
   async function stop() {
@@ -48,7 +63,8 @@ test('team access, HTTPS login, session and private files across an Express rest
     await mongoose.disconnect();
   }
   t.after(async () => {await stop(); await mongo.stop();});
-  const config = teamConfig(env);
+  // Render retains the team password for rollback even when public access is enabled.
+  const config = teamConfig({...env, SITE_ACCESS:access});
   const mailbox = new EventEmitter();
   async function start() {
     await mongoose.connect(mongo.getUri('qualifi_team'), {autoIndex:false,autoCreate:false});
@@ -66,10 +82,8 @@ test('team access, HTTPS login, session and private files across an Express rest
     return added;
   }
   assert.deepEqual(await start(),{skills:8,jobs:5,courses:6});
-  const headers = {
-    'X-Forwarded-Proto':'https', Origin:config.origin,
-    Authorization:'Basic ' + Buffer.from('qualifi:' + config.password).toString('base64')
-  };
+  const headers = { 'X-Forwarded-Proto':'https', Origin:config.origin };
+  if (access === 'team') headers.Authorization = 'Basic ' + Buffer.from('qualifi:' + config.password).toString('base64');
   async function request(path, expected, { method='GET', body, cookie, extra={} } = {}) {
     const json = body && !(body instanceof FormData);
     const response = await fetch(base + path,{method,
@@ -77,17 +91,26 @@ test('team access, HTTPS login, session and private files across an Express rest
       body:json ? JSON.stringify(body) : body
     });
     assert.equal(response.status,expected,method + ' ' + path);
+    if (access === 'public') assert.equal(response.headers.has('www-authenticate'),false,path);
     return response;
   }
   assert.equal((await fetch(base + '/api/ready')).status,200);
   assert.equal((await fetch(base + '/')).status,403);
-  for (const path of ['/','/api/jobs','/api/auth/me']) {
-    await request(path,401,{extra:{ Authorization:'Basic wrong' }});
+  if (access === 'team') {
+    for (const path of ['/','/api/jobs','/api/auth/me']) {
+      await request(path,401,{extra:{ Authorization:'Basic wrong' }});
+    }
+  } else {
+    await request('/api/skills',200);
+    await request('/api/admin/accounts',404);
+    for (const path of ['auth/me','profile','documents','saved-jobs','applications','notifications','learning-progress']) {
+      await request('/api/'+path,401);
+    }
   }
   if (process.env.CHECK_TEAM_BUILD === '1') {
     const page = await (await request('/',200)).text();
     const entry = page.match(/src="([^"]+\.js)"/)[1];
-    await request(entry,401,{extra:{Authorization:''}});
+    if (access === 'team') await request(entry,401,{extra:{Authorization:''}});
     await request(entry,200);
   }
   const jobs = await (await request('/api/jobs',200)).json();
@@ -128,4 +151,4 @@ test('team access, HTTPS login, session and private files across an Express rest
   assert.equal(await mongoose.connection.db.collection('privatePdfFiles').countDocuments(),0);
   await request('/api/auth/logout',204,{method,cookie,body:{}});
   await request('/api/auth/me',401,{cookie});
-});
+}

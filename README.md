@@ -2,7 +2,7 @@
 
 QUALIFI connects job search, skill matching, course recommendations and application tracking. React and Express share one origin. The backend uses Node.js, Mongoose and MongoDB.
 
-**Testing the shared app?** After this release, open the team's HTTPS link, enter the group credentials and register with an inbox you control. Use fictional profile details. Every applicant needs to [verify their email](docs/email-verification.md) once, including existing users. If the old email was fictional, create a fresh test account. GitHub access is only needed to work on the code.
+**Testing the shared app?** Open [QUALIFI](https://qualifi-team.onrender.com/) directly and register with an inbox you control. Use fictional profile details and dummy documents. Every applicant needs to [verify their email](docs/email-verification.md) once, including existing users. If the old email was fictional, create a fresh test account. GitHub access is only needed to work on the code.
 
 ## Run your own copy
 

@@ -4,11 +4,13 @@ Use one private GitHub repository for editing and one Render web service for tes
 
 | Who | What to give them | What they can do |
 | --- | --- | --- |
-| Tester | Render HTTPS link, group username and password via a private channel | Register an individual test account, try the app on a phone or computer |
+| Tester | Public Render HTTPS link | Register an individual test account, try the app on a phone or computer |
 | Developer | GitHub collaborator invitation, plus tester access if needed | Edit the frontend and backend, run locally, push branches and open pull requests |
 | Owner | Render, Atlas and repository administration | Review releases, control credentials and manage access |
 
-The group password protects the app at an internet-accessible address. Anyone with it can reach registration. It is separate from each applicant's password. Use fictional information and small dummy PDFs only. Never share an Atlas password, session secret or personal GitHub login.
+The public site uses `SITE_ACCESS=public` in the Render service environment. Anyone can visit, browse public catalog data and register. Personal records and PDFs require a verified applicant session. The admin API stays local. Use fictional information and small dummy PDFs only. Never share an Atlas password, session secret or personal GitHub login.
+
+To return to a private preview, set `SITE_ACCESS=team` and redeploy with a strong `TEAM_PASSWORD` of at least 24 characters. The browser username in this mode is `qualifi`. An unset access mode also defaults to the private preview. Removing the password alone does not enable public access.
 
 ## 1. Put the project in a private repository
 
@@ -60,14 +62,14 @@ Before releasing, test both verification and password recovery on a disposable [
 2. For a new service, enter `MONGODB_URI` when prompted. The [Blueprint](https://render.com/docs/blueprint-spec) generates `TEAM_PASSWORD` and `SESSION_SECRET`. In the service's **Environment** tab, add all six [Gmail API settings](gmail.md#gmail-api-for-free-render) including a distinct `PASSWORD_RESET_SECRET`, or configure the Resend settings above. The service requires these mail settings to start. If the initial build finished before they were supplied, deploy again after saving them. Keep all three secrets stable across deploys. Render supplies the port and [external URL](https://render.com/docs/environment-variables). Leave `APP_ORIGIN` unset for the default address.
 3. As soon as the service exists, open **Connect → Outbound**. Add the [listed outbound ranges](https://render.com/docs/outbound-ip-addresses) to the [Atlas project IP access list](https://www.mongodb.com/docs/atlas/security/ip-access-list/). Render ranges can be shared. Retain only necessary entries and avoid `0.0.0.0/0`. Teammates accessing the website need no Atlas network access. If the first deployment timed out, retry **Manual Deploy** after Atlas applies the changes.
 4. Set **Blueprint → Settings → Auto Sync** to **No** before inviting collaborators. [Blueprint sync](https://render.com/docs/infrastructure-as-code) can apply configuration changes separately from code deployments. Service auto-deploy is already off in the YAML. Review all changes to the build, dependencies, workflow and server before deploying, since deployed code has access to secrets.
-5. Open the actual HTTPS URL shown by Render. Check `/api/health` for `"status":"ok"` and `/api/ready` for `"database":"ready"`. These two probes are public. Opening the home page should prompt for credentials. From the owner's service **Environment** screen, retrieve only `TEAM_PASSWORD` for the group. If needed, set a new long random value there and redeploy.
+5. For public access set `SITE_ACCESS=public` in **Environment** and deploy the reviewed release. Check `/api/health` for `"status":"ok"` and `/api/ready` for `"database":"ready"`. In a fresh browser session the homepage should load directly. A signed-out request to `/api/auth/me` should return 401 without a browser challenge.
 
 ## 4. Verify access before sharing
 
-- On a phone using mobile data, open the Render address. Use **qualifi** as the browser username and the group password. Create an applicant with a test inbox you control and a unique password of 15–128 characters. Verify the six-digit code and sign in. Older accounts must also verify. Replace fictional addresses by registering fresh test accounts, leaving the old records alone.
+- On a phone using mobile data, open the Render address. Create an applicant with a test inbox you control and a unique password of 15–128 characters. Verify the six-digit code and sign in. Older accounts must also verify. Replace fictional addresses by registering fresh test accounts, leaving the old records alone.
 - Save a job, edit the profile and upload a small fictional PDF. On another browser or device, sign in as the same applicant and check these changes. Register a second applicant and verify that the first applicant's private documents and saved jobs are absent.
 - Restart the service. Verify the same account still has its data and can download the PDF. Sessions have a 30-minute lifetime. After expiry, sign in again. Signing out of QUALIFI clears the applicant session. Close all private windows to clear cached browser credentials on a shared device.
-- Share the working HTTPS address and browser credentials privately with the group. Local addresses such as `127.0.0.1:4200` only work on the computer running that server.
+- Share only the public HTTPS address. Local addresses such as `127.0.0.1:4200` only work on the computer running that server.
 
 ## 5. Give developers editing access and release changes
 

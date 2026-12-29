@@ -9,13 +9,18 @@ const digest = value => createHash('sha256').update(value).digest();
 
 export function teamConfig(env) {
   const origin = env.APP_ORIGIN || env.RENDER_EXTERNAL_URL;
+  const access = env.SITE_ACCESS ?? 'team';
+  if (!['team','public'].includes(access)) throw new Error('Set SITE_ACCESS to team or public.');
   const password = env.TEAM_PASSWORD;
   const secret = env.SESSION_SECRET;
   if (!URL.canParse(origin) || new URL(origin).protocol !== 'https:' || new URL(origin).origin !== origin) {
     throw new Error('Set a plain HTTPS app origin without a trailing slash.');
   }
-  if (!password || password.length < 24 || !secret || secret.length < 32 || secret === password) {
-    throw new Error('Provide distinct TEAM_PASSWORD and SESSION_SECRET values.');
+  if (access === 'team' && (!password || password.length < 24)) {
+    throw new Error('Set TEAM_PASSWORD for the private preview.');
+  }
+  if (!secret || secret.length < 32 || secret === password) {
+    throw new Error('Set a distinct SESSION_SECRET of at least 32 characters.');
   }
   // Check before opening Atlas or advertising readiness. Hosted logins always need email.
   const resetSecret = env.PASSWORD_RESET_SECRET?.trim();
@@ -31,10 +36,10 @@ export function teamConfig(env) {
       [...uri.searchParams.keys()].some(key => /^(tls|ssl|dbName)/i.test(key))) {
     throw new Error('Use qualifi_team with default Atlas TLS settings.');
   }
-  return { origin, password, secret };
+  return { origin, access, password:access === 'team' ? password : undefined, secret };
 }
 
-export function teamAccess(password) {
+function requireTeamPassword(password) {
   const expected = digest('Basic ' + Buffer.from('qualifi:' + password).toString('base64'));
   const failedAccessLimit = rateLimit({
     windowMs: 15 * 60 * 1000, limit: 30, skipSuccessfulRequests: true,
@@ -43,9 +48,6 @@ export function teamAccess(password) {
     message: 'Too many failed access attempts. Try again later.'
   });
   return (req, res, next) => {
-    if (['GET','HEAD'].includes(req.method) && ['/api/health','/api/ready'].includes(req.path)) return next();
-    res.set('Cache-Control','private, no-store');
-    if (!req.secure) return res.status(403).send('HTTPS required');
     return failedAccessLimit(req, res, () => {
       if (!timingSafeEqual(expected,digest(req.get('Authorization') || ''))) {
         res.set('WWW-Authenticate','Basic realm="Qualifi team"').status(401).send('Team access required');
@@ -57,7 +59,19 @@ export function teamAccess(password) {
   };
 }
 
-export async function teamOptions({ origin, password, secret }) {
+// Public access removes only the browser prompt. Applicant sessions still run in authRoutes.
+export function teamAccess(password, access = 'team') {
+  const gate = access === 'public' ? null : requireTeamPassword(password);
+  return (req, res, next) => {
+    if (['GET','HEAD'].includes(req.method) && ['/api/health','/api/ready'].includes(req.path)) return next();
+    if (!req.secure) return res.status(403).send('HTTPS required');
+    if (!gate) return next();
+    res.set('Cache-Control','private, no-store');
+    return gate(req, res, next);
+  };
+}
+
+export async function teamOptions({ origin, access, password, secret }) {
   const db = mongoose.connection.db;
   if (db?.databaseName !== teamDatabase) throw new Error('Expected qualifi_team');
   await db.collection('sessions').createIndex({ expires: 1 }, { expireAfterSeconds: 0 });
@@ -78,6 +92,6 @@ export async function teamOptions({ origin, password, secret }) {
   };
   return {
     apiOrigin:origin, clientOrigin:origin, cookieName:'__Secure-qualifi.team',
-    team: { store, secret, authorize:teamAccess(password), files }
+    team: { store, secret, authorize:teamAccess(password, access), files }
   };
 }
