@@ -3,6 +3,7 @@ import MongoStore from 'connect-mongo';
 import mongoose from 'mongoose';
 import { rateLimit } from 'express-rate-limit';
 import { teamDatabase } from './seeds/development.mjs';
+import { mailSettings } from './auth/accountMail.mjs';
 
 const digest = value => createHash('sha256').update(value).digest();
 
@@ -21,12 +22,7 @@ export function teamConfig(env) {
   if (!resetSecret || resetSecret.length < 32 || resetSecret === secret || resetSecret === password) {
     throw new Error('Set a distinct PASSWORD_RESET_SECRET of at least 32 characters.');
   }
-  if (!env.RESEND_API_KEY?.trim()) throw new Error('Set RESEND_API_KEY for verification and recovery.');
-  const sender = env.RESET_EMAIL_FROM?.trim() ?? '';
-  const address = sender.match(/^[^<>\r\n]*<([^<>]+)>$/)?.[1] ?? sender;
-  if (!/^[^\s<>@,]+@[^\s<>@,]+\.[^\s<>@,]+$/.test(address)) {
-    throw new Error('Set RESET_EMAIL_FROM to a verified sender address.');
-  }
+  mailSettings(env, { hosted:true });
   if (!env.MONGODB_URI?.startsWith('mongodb+srv://')) throw new Error('Set an Atlas SRV URI for qualifi_team.');
   // Never include the URI or its password in configuration errors.
   let uri;

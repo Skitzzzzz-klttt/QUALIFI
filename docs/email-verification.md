@@ -16,8 +16,8 @@ verified, deleted or copied.
 
 ## Configure before deploying
 
-Use the same `PASSWORD_RESET_SECRET`, `RESEND_API_KEY`, and `RESET_EMAIL_FROM`
-settings described in [password recovery](password-recovery.md). Keep them in
+Use the same provider and `PASSWORD_RESET_SECRET` as [password recovery](password-recovery.md).
+Choose [Gmail API](gmail.md#gmail-api-for-free-render) or a verified Resend sender. Keep credentials in
 the hosting environment's secret settings. Hosted team mode and production
 require verification. The team server checks configuration before connecting
 to Atlas. That check cannot confirm delivery. Follow the

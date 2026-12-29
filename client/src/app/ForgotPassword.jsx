@@ -10,7 +10,7 @@ export function ForgotPassword({ destination = '' }) {
   async function requestCode() {
     await api('/auth/forgot-password', 'POST', { email });
     setStep('reset');
-    setMessage('If this email is registered, a reset code will be sent. Codes expire after 10 minutes.');
+    setMessage('If this email is registered, check your inbox and spam folder for a reset code. It expires in 10 minutes.');
   }
 
   async function submit(event) {

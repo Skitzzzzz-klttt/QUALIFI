@@ -6,7 +6,9 @@ The server validates the code and updates the password hash in MongoDB.
 
 ## Configure email
 
-This implementation uses Resend. Create a sending-only API key and verify your
+Choose [Gmail SMTP on your laptop or Gmail API on free Render](gmail.md). The
+Windows launcher prompts for credentials and supplies a temporary reset secret.
+For the alternative Resend provider, create a sending-only API key and verify your
 sender domain with Resend. Add the following values to your private
 `server/.env` for local testing, or to the hosting environment's secret settings.
 Use your own values. Never commit the file or share the secrets.
@@ -24,8 +26,8 @@ the secret setting. Use a distinct secret for each environment.
 node -e "process.stdout.write(require('node:crypto').randomBytes(32).toString('hex'))"
 ```
 
-The secret must contain at least 32 characters. Without all three settings,
-the reset endpoints return an unavailable response. The local app uses a
+The secret must contain at least 32 characters. The shared app checks the chosen
+provider settings at startup. The local app uses a
 disposable database. If configured with real email delivery, it can send real
 emails, so use an address you control for testing.
 
@@ -61,7 +63,8 @@ characters. Restarting the local app clears its practice accounts.
 
 - `client/src/app/ForgotPassword.jsx` manages the form and sends requests.
 - `server/auth/routes.mjs` validates requests and updates the account.
-- `server/auth/passwordReset.mjs` creates, stores and checks codes and sends email.
+- `server/auth/passwordReset.mjs` creates, stores and checks codes.
+- `server/auth/accountMail.mjs` delivers messages through the selected mail provider.
 - `server/auth/accounts.mjs` reads and updates MongoDB accounts.
 - `server/auth/password.mjs` hashes passwords using scrypt.
 - `server/integration/password-reset-api.mjs` tests recovery against disposable MongoDB.

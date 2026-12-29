@@ -20,6 +20,10 @@ On Windows, use `npm.cmd` if PowerShell blocks `npm.ps1`. The first run download
 
 This command builds React and starts Express with a disposable database. Ctrl+C stops it and discards the practice accounts and files. Run it again after editing code. Your local changes stay on your device until you push them. Leave the email settings empty for offline practice. If you configure [email delivery](docs/password-recovery.md) in `server/.env`, use an inbox you control even locally.
 
+## Test verification and password recovery
+
+See [Gmail setup](docs/gmail.md) for the masked Windows test launcher, local Nodemailer SMTP and the Gmail API option for free Render. Both flows use disposable MongoDB for local tests. Existing Resend setups remain supported.
+
 ## View local registrations
 
 1. With `app:local` running, register a fictional account in [the local app](http://127.0.0.1:4100/).

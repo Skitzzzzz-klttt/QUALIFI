@@ -6,6 +6,7 @@ import { rateLimit } from 'express-rate-limit';
 import { hashPassword, matchesPassword } from './password.mjs';
 import { mongoAccounts } from './accounts.mjs';
 import { passwordResetService } from './passwordReset.mjs';
+import { validMailbox } from './accountMail.mjs';
 import { profileRoutes } from '../routes/profile.mjs';
 import { savedJobRoutes } from '../routes/savedJobs.mjs';
 import { applicationRoutes } from '../routes/applications.mjs';
@@ -19,7 +20,7 @@ function credentials(body) {
   if (typeof body?.email !== 'string' || typeof body.password !== 'string') return null;
   const email = body.email.trim().toLowerCase();
   const password = body.password; // Spaces are part of a password.
-  if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return null;
+  if (!validMailbox(email)) return null;
   if (password.length < 15 || password.length > 128) return null;
   return { email, password };
 }
@@ -120,7 +121,7 @@ export function authRoutes({ accounts = mongoAccounts, passwordReset = passwordR
   function resetEmail(value) {
     if (typeof value !== 'string') return null;
     const email = value.trim().toLowerCase();
-    return email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? email : null;
+    return validMailbox(email) ? email : null;
   }
   router.post('/auth/resend-verification', resetLimit, async (req, res) => {
     const email = resetEmail(req.body?.email);

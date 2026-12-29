@@ -24,7 +24,7 @@ try {
   });
   const server = app.listen(port, '127.0.0.1');
   await once(server, 'listening');
-  console.log('Qualifi is ready at ' + origin + '/. Use fictional data. Ctrl+C discards this database and uploads.');
+  console.log('Qualifi is ready at ' + origin + '/. Use fictional profile details. Ctrl+C discards this database and uploads.');
   console.log('For read-only admin access, register first, then type admin followed by your practice email here.');
   console.log('Type admin off to revoke access.');
   const terminal = createInterface({ input:process.stdin, output:process.stdout });

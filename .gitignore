@@ -4,6 +4,7 @@ client/dist-*/
 .env
 .env.*
 !.env.example
+client_secret_*.apps.googleusercontent.com.json
 *.log
 *.pem
 *.key

@@ -158,7 +158,7 @@ function Contact({ member }) {
 }
 
 function VerifyEmail({ email, destination, onBack }) {
-  const [message, setMessage] = useState('Enter the six-digit code sent to your email.');
+  const [message, setMessage] = useState('Enter the six-digit code from QUALIFI. Check your spam folder if it’s missing.');
   const [verified, setVerified] = useState(false);
   const [pending, setPending] = useState(false);
   async function verify(event) {
@@ -252,7 +252,7 @@ function Account({ signup, finish, destination, local }) {
         {error && <p role="alert" className="wide">{error}</p>}
         <button className="primary wide" disabled={pending}>{pending ? 'Please wait…' : signup ? 'Create Account' : 'Log In'}</button>
         {!signup && <a className="btn wide" href={'#/forgot-password' + destination}>Forgot password?</a>}
-        {local && <small className="wide">Local demo · Use fictional details and a unique test password. Data clears when the server stops.</small>}
+        {local && <small className="wide">Local demo · Use fictional profile details and a unique test password. If email verification is on, use an inbox you control. Data clears when the server stops.</small>}
       </form>
     </div>
   </div>;

@@ -19,9 +19,3 @@ services:
         generateValue: true
       - key: TEAM_PASSWORD
         generateValue: true
-      - key: PASSWORD_RESET_SECRET
-        generateValue: true
-      - key: RESEND_API_KEY
-        sync: false
-      - key: RESET_EMAIL_FROM
-        sync: false
